@@ -33,82 +33,101 @@
         <div class="chat-panel" id="chat-panel" style="display: none;">
             <div id="chatHistory"></div>
             <div style="margin-top: 10px;">
-                <input type="text" id="userMessage" placeholder="Type your message here...">
-             <button id="send-btn">Send 💌</button>
+                <input type="text" id="userMessage" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" style="width: 100%;">Send 💌</button>
             </div>
         </div>
     </div>
 
-    <script type="module">
+    <script>
         let currentAssistant = "";
         let conversationHistory = [];
-        let transferPending = false; 
+        let transferPending = false;
         let targetAssistant = "";
 
-        window.checkCaptcha = () => {
-            if (!grecaptcha.getResponse()) { alert("Please complete the puzzle! 🐾"); return; }
+        function getSystemPrompt(name) {
+            if (name === "Oliver") {
+                return "You are Oliver, an IT specialist. If the user asks about anything non-electronics related, reply with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Do not answer non-electronics questions yourself.";
+            }
+            return "You are Chibs, an everyday AI companion. You help with weather, traffic, and general everyday topics, but you cannot help with electronics. If the user asks about electronics, reply with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Do not answer electronics questions yourself.";
+        }
+
+        function checkCaptcha() {
+            if (!grecaptcha.getResponse()) {
+                alert("Please complete the puzzle! 🐾");
+                return;
+            }
             document.getElementById("security-panel").style.display = "none";
             document.getElementById("assistant-panel").style.display = "flex";
-        };
+        }
 
-        window.selectAssistant = (name) => {
+        function selectAssistant(name) {
             currentAssistant = name;
+            transferPending = false;
+            targetAssistant = "";
             document.getElementById("assistant-panel").style.display = "none";
             document.getElementById("chat-panel").style.display = "flex";
-            
-            const systemPrompt = "You are " + name + ". " + (name === 'Oliver' ? 
-                "You are an IT specialist. If the user asks for non-electronics, say 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' and flag for transfer." : 
-                "You are an everyday companion. If the user asks for electronics, say 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' and flag for transfer.");
-            
-            conversationHistory = [{ role: "system", content: systemPrompt }];
-            
-            const greeting = (name === 'Oliver' ? 
-                "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)" : 
-                "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)");
-            
+
+            conversationHistory = [{ role: "system", content: getSystemPrompt(name) }];
+
+            const greeting = name === "Oliver"
+                ? "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
+                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
+
             document.getElementById("chatHistory").innerHTML = "<div><strong>" + name + ":</strong> " + greeting + "</div>";
             conversationHistory.push({ role: "assistant", content: greeting });
-        };
+        }
 
-        window.sendMessage = async () => {
-            const API_KEY = import.meta.env.VITE_OPENROUTER_KEY || "YOUR_LOCAL_KEY_HERE";
+        async function sendMessage() {
             const input = document.getElementById("userMessage");
-            const msg = input.value;
+            const msg = input.value.trim();
             if (!msg) return;
 
-            if (transferPending) {
-                currentAssistant = targetAssistant;
-                document.getElementById("chatHistory").innerHTML += "<div><strong>System:</strong> Transfer complete! Hello, I am " + currentAssistant + ". How can I help?</div>";
-                transferPending = false;
-            }
-
-            document.getElementById("chatHistory").innerHTML += "<div><strong>You:</strong> " + msg + "</div>";
+            const chatBox = document.getElementById("chatHistory");
+            chatBox.innerHTML += "<div><strong>You:</strong> " + msg + "</div>";
             conversationHistory.push({ role: "user", content: msg });
             input.value = "";
 
+            if (transferPending) {
+                currentAssistant = targetAssistant;
+                transferPending = false;
+                chatBox.innerHTML += "<div><em>System: Transferring you to " + currentAssistant + "...</em></div>";
+                conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
+                conversationHistory.push({
+                    role: "system",
+                    content: "The user was just transferred to you (" + currentAssistant + ") after providing extra details. Read the past conversation and why they were transferred, then greet them briefly and follow up directly on their request."
+                });
+            }
+
             try {
-                const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                const response = await fetch("/api/chat", {
                     method: "POST",
-                    headers: { "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        "model": "meta-llama/llama-3.1-8b-instruct",
-                        "messages": conversationHistory
-                    })
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ messages: conversationHistory })
                 });
 
                 const data = await response.json();
+
+                if (!response.ok || !data.choices || !data.choices[0]) {
+                    const errMsg = data.error?.message || data.error || "No response from AI.";
+                    chatBox.innerHTML += "<div><em>System error: " + errMsg + " 🐾</em></div>";
+                    return;
+                }
+
                 const botReply = data.choices[0].message.content;
-                document.getElementById("chatHistory").innerHTML += "<div><strong>" + currentAssistant + ":</strong> " + botReply + "</div>";
+                chatBox.innerHTML += "<div><strong>" + currentAssistant + ":</strong> " + botReply + "</div>";
                 conversationHistory.push({ role: "assistant", content: botReply });
 
-                if (botReply.includes("transfer")) {
+                if (botReply.toLowerCase().includes("transfer")) {
                     transferPending = true;
-                    targetAssistant = (currentAssistant === 'Oliver' ? 'Chibs' : 'Oliver');
+                    targetAssistant = currentAssistant === "Oliver" ? "Chibs" : "Oliver";
                 }
             } catch (error) {
-                document.getElementById("chatHistory").innerHTML += "<div><em>System: Connection error! 🐾</em></div>";
+                chatBox.innerHTML += "<div><em>System: Connection error! 🐾</em></div>";
             }
-        };
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
     </script>
 </body>
 </html>
