@@ -23,6 +23,17 @@ export default async function handler(req, res) {
     });
   }
 
+  if (action === 'generate-video') {
+    const cleanPrompt = String(prompt || '').trim();
+    if (!cleanPrompt) {
+      return res.status(400).json({ error: 'No video prompt provided' });
+    }
+    return res.status(200).json({
+      videoUrl: null,
+      prompt: cleanPrompt
+    });
+  }
+
   const chatMessages = Array.isArray(messages) && messages.length > 0
     ? messages
     : message
