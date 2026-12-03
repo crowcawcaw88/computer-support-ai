@@ -46,6 +46,7 @@
             border-radius: 0;
             padding: 28px;
             z-index: 900;
+            flex-direction: column;
         }
 
         .panel {
@@ -175,6 +176,8 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
+            min-height: 0;
+            height: 100%;
         }
 
         .chat-header {
@@ -189,6 +192,7 @@
             background: rgba(20, 32, 63, 0.9);
             border: 1px solid rgba(148, 163, 184, 0.2);
             font-weight: 700;
+            flex-shrink: 0;
         }
 
         .agent-left {
@@ -204,21 +208,29 @@
             flex-wrap: wrap;
         }
 
-        /* Big Yellow Smiley Face Stage */
+        /* Face + Side Captions Stage */
         #faceStage {
             display: none;
+            flex: 1;
+            min-height: 0;
             justify-content: center;
             align-items: center;
-            padding: 10px 0 12px 0;
+            gap: 36px;
+            padding: 18px;
+            margin-bottom: 10px;
+            border-radius: 18px;
+            background: radial-gradient(circle at center, rgba(30, 41, 59, 0.9) 0%, rgba(9, 16, 33, 0.96) 100%);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            flex-wrap: wrap;
         }
 
         #smileyFace {
-            width: 130px;
-            height: 130px;
+            width: 240px;
+            height: 240px;
             border-radius: 50%;
             background: radial-gradient(circle at 30% 28%, #fef08a 0%, #facc15 65%, #eab308 100%);
-            border: 4px solid #ca8a04;
-            box-shadow: 0 0 28px rgba(250, 204, 21, 0.55);
+            border: 6px solid #ca8a04;
+            box-shadow: 0 0 48px rgba(250, 204, 21, 0.65);
             position: relative;
             flex-shrink: 0;
             transition: transform 0.14s ease, width 0.2s ease, height 0.2s ease;
@@ -227,57 +239,57 @@
         #main-container.face-fullscreen #smileyFace,
         :fullscreen #smileyFace,
         :-webkit-full-screen #smileyFace {
-            width: 170px;
-            height: 170px;
-            box-shadow: 0 0 38px rgba(250, 204, 21, 0.8);
+            width: 300px;
+            height: 300px;
+            box-shadow: 0 0 64px rgba(250, 204, 21, 0.85);
         }
 
         #smileyFace.talking {
             animation: smileyBounce 0.28s infinite alternate ease-in-out;
-            box-shadow: 0 0 42px rgba(250, 204, 21, 0.95);
+            box-shadow: 0 0 74px rgba(250, 204, 21, 0.98);
         }
 
         @keyframes smileyBounce {
             0% { transform: translateY(0px) rotate(-4deg) scale(1); }
-            50% { transform: translateY(-7px) rotate(0deg) scale(1.06); }
-            100% { transform: translateY(2px) rotate(4deg) scale(1.03); }
+            50% { transform: translateY(-10px) rotate(0deg) scale(1.06); }
+            100% { transform: translateY(3px) rotate(4deg) scale(1.03); }
         }
 
         .smiley-eye {
-            width: 14px;
-            height: 20px;
+            width: 24px;
+            height: 36px;
             background: #1e293b;
             border-radius: 999px;
             position: absolute;
-            top: 38px;
+            top: 68px;
         }
 
         #main-container.face-fullscreen .smiley-eye,
         :fullscreen .smiley-eye,
         :-webkit-full-screen .smiley-eye {
-            width: 18px;
-            height: 26px;
-            top: 50px;
+            width: 30px;
+            height: 44px;
+            top: 86px;
         }
 
-        .smiley-eye.left { left: 36px; }
-        .smiley-eye.right { right: 36px; }
+        .smiley-eye.left { left: 66px; }
+        .smiley-eye.right { right: 66px; }
 
         #main-container.face-fullscreen .smiley-eye.left,
         :fullscreen .smiley-eye.left,
-        :-webkit-full-screen .smiley-eye.left { left: 46px; }
+        :-webkit-full-screen .smiley-eye.left { left: 82px; }
 
         #main-container.face-fullscreen .smiley-eye.right,
         :fullscreen .smiley-eye.right,
-        :-webkit-full-screen .smiley-eye.right { right: 46px; }
+        :-webkit-full-screen .smiley-eye.right { right: 82px; }
 
         .smiley-mouth {
-            width: 58px;
-            height: 28px;
-            border-bottom: 7px solid #1e293b;
-            border-radius: 0 0 36px 36px;
+            width: 106px;
+            height: 52px;
+            border-bottom: 12px solid #1e293b;
+            border-radius: 0 0 66px 66px;
             position: absolute;
-            bottom: 26px;
+            bottom: 48px;
             left: 50%;
             transform: translateX(-50%);
             transition: all 0.12s ease;
@@ -286,23 +298,53 @@
         #main-container.face-fullscreen .smiley-mouth,
         :fullscreen .smiley-mouth,
         :-webkit-full-screen .smiley-mouth {
-            width: 76px;
-            height: 36px;
-            border-bottom-width: 9px;
-            bottom: 34px;
+            width: 134px;
+            height: 66px;
+            border-bottom-width: 15px;
+            bottom: 60px;
         }
 
         #smileyFace.talking .smiley-mouth {
-            height: 36px;
+            height: 66px;
             background: #7f1d1d;
-            border: 4px solid #1e293b;
-            border-radius: 8px 8px 36px 36px;
+            border: 6px solid #1e293b;
+            border-radius: 14px 14px 66px 66px;
         }
 
         #main-container.face-fullscreen #smileyFace.talking .smiley-mouth,
         :fullscreen #smileyFace.talking .smiley-mouth,
         :-webkit-full-screen #smileyFace.talking .smiley-mouth {
-            height: 46px;
+            height: 82px;
+        }
+
+        #sideCaptionBox {
+            flex: 1;
+            min-width: 260px;
+            max-width: 560px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding: 20px 24px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid rgba(250, 204, 21, 0.65);
+            color: #fef08a;
+            font-size: 1.2em;
+            line-height: 1.55;
+            text-align: left;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        #liveCaptionBox {
+            display: none;
+            margin-top: 8px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            color: #fef08a;
+            font-size: 0.94em;
+            line-height: 1.4;
+            flex-shrink: 0;
         }
 
         .dot {
@@ -329,6 +371,7 @@
 
         #chatHistory {
             flex-grow: 1;
+            min-height: 0;
             background: #091021;
             border: 1px solid rgba(148, 163, 184, 0.2);
             border-radius: 16px;
@@ -339,16 +382,9 @@
             line-height: 1.5;
         }
 
-        #liveCaptionBox {
-            display: none;
-            margin-top: 8px;
-            padding: 10px 14px;
-            border-radius: 12px;
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid rgba(250, 204, 21, 0.55);
-            color: #fef08a;
-            font-size: 0.94em;
-            line-height: 1.4;
+        #inputBarArea {
+            margin-top: 10px;
+            flex-shrink: 0;
         }
 
         .msg-block {
@@ -524,7 +560,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Support 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v8 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v9 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -552,10 +588,11 @@
                     <span class="smiley-eye right"></span>
                     <span class="smiley-mouth"></span>
                 </div>
+                <div id="sideCaptionBox">Captions will appear right here when an assistant speaks! 💬</div>
             </div>
             <div id="chatHistory"></div>
             <div id="liveCaptionBox"></div>
-            <div style="margin-top: 10px;">
+            <div id="inputBarArea">
                 <input type="text" id="userMessage" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
                 <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
                 <div id="imagePreview"></div>
@@ -641,15 +678,24 @@
 
         function syncControlButtons() {
             const faceStage = document.getElementById("faceStage");
+            const chatBox = document.getElementById("chatHistory");
             const faceBtn = document.getElementById("toggleFaceBtn");
             const audioBtn = document.getElementById("toggleAudioBtn");
             const capBtn = document.getElementById("toggleCaptionsBtn");
             const capBox = document.getElementById("liveCaptionBox");
+            const sideCapBox = document.getElementById("sideCaptionBox");
+
+            if (faceEnabled) {
+                captionsEnabled = true;
+            }
 
             applyFaceScreenMode(faceEnabled);
 
             if (faceStage) {
                 faceStage.style.display = faceEnabled ? "flex" : "none";
+            }
+            if (chatBox) {
+                chatBox.style.display = faceEnabled ? "none" : "block";
             }
             if (faceBtn) {
                 faceBtn.textContent = faceEnabled ? "Face: ON 😊 (Disable)" : "Face: OFF 🙈 (Enable)";
@@ -663,9 +709,15 @@
                 capBtn.textContent = captionsEnabled ? "Captions: ON 💬 (Disable)" : "Captions: OFF 💬 (Enable)";
                 capBtn.className = captionsEnabled ? "mini-toggle-btn active" : "mini-toggle-btn";
             }
-            if (capBox && !captionsEnabled) {
-                capBox.style.display = "none";
-                capBox.textContent = "";
+            if (sideCapBox) {
+                sideCapBox.style.display = captionsEnabled ? "block" : "none";
+            }
+            if (capBox) {
+                if (!faceEnabled && captionsEnabled) {
+                    capBox.style.display = "block";
+                } else {
+                    capBox.style.display = "none";
+                }
             }
         }
 
@@ -686,6 +738,11 @@
         }
 
         function toggleCaptions() {
+            if (faceEnabled && captionsEnabled) {
+                captionsEnabled = true;
+                syncControlButtons();
+                return;
+            }
             captionsEnabled = !captionsEnabled;
             syncControlButtons();
         }
@@ -703,16 +760,26 @@
             }
         }
 
+        function updateCaptionsDisplay(speakerName, cleanSpoken) {
+            const formattedCaption = `<strong>${escapeHtml(speakerName)} Captions:</strong> ${escapeHtml(cleanSpoken)}`;
+            const sideCapBox = document.getElementById("sideCaptionBox");
+            const capBox = document.getElementById("liveCaptionBox");
+
+            if (sideCapBox) {
+                sideCapBox.innerHTML = formattedCaption;
+            }
+            if (capBox && !faceEnabled && captionsEnabled) {
+                capBox.style.display = "block";
+                capBox.innerHTML = formattedCaption;
+            }
+        }
+
         function speakAssistantReply(speakerName, spokenText) {
             const cleanSpoken = String(spokenText || "").replace(/\*\*/g, "").trim();
             if (!cleanSpoken) return;
 
             if (captionsEnabled) {
-                const capBox = document.getElementById("liveCaptionBox");
-                if (capBox) {
-                    capBox.style.display = "block";
-                    capBox.innerHTML = `<strong>${escapeHtml(speakerName)} Captions:</strong> ${escapeHtml(cleanSpoken)}`;
-                }
+                updateCaptionsDisplay(speakerName, cleanSpoken);
             }
 
             if (talkAnimationTimer) {
@@ -1164,6 +1231,7 @@
             document.getElementById("chatHistory").innerHTML = "";
             appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres Computer Support` }]);
             conversationHistory.push({ role: "assistant", content: greeting });
+            speakAssistantReply(name, greeting);
         }
 
         function compressImage(file) {
