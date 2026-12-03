@@ -222,7 +222,7 @@
 
             const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
             let finalUrl = fallbackDataUrl;
-            let sourceNote = "Fallback canvas studio (external image host unavailable)";
+            const diagnostics = [];
 
             try {
                 const res = await fetch("/api/chat", {
@@ -230,21 +230,30 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ action: "generate-image", prompt: cleanPrompt })
                 });
+                diagnostics.push(`API status: ${res.status}`);
                 const imgData = await res.json();
 
                 const candidates = [imgData?.imageUrl, imgData?.backupUrl].filter(Boolean);
+                if (candidates.length === 0) {
+                    diagnostics.push("No image URLs returned by /api/chat");
+                }
+
                 for (const candidateUrl of candidates) {
                     try {
                         await loadImageWithTimeout(candidateUrl, 12000);
                         finalUrl = candidateUrl;
-                        sourceNote = `Generated via ${new URL(candidateUrl).hostname} for "${cleanPrompt}"`;
+                        diagnostics.push(`Loaded external image: ${new URL(candidateUrl).hostname}`);
                         break;
-                    } catch (_) {
-                        // Try next candidate URL
+                    } catch (imgErr) {
+                        diagnostics.push(`${new URL(candidateUrl).hostname} failed (${imgErr.message})`);
                     }
                 }
-            } catch (_) {
-                // Keep canvas fallback
+            } catch (fetchErr) {
+                diagnostics.push(`Fetch error: ${fetchErr.message}`);
+            }
+
+            if (finalUrl === fallbackDataUrl) {
+                diagnostics.push("Used browser canvas fallback");
             }
 
             const statusEl = document.getElementById(statusId);
@@ -255,7 +264,7 @@
                 `${formatReply(replyText)}<br>` +
                 `<img src="${escapeHtml(finalUrl)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img" onerror="this.onerror=null;this.src='${fallbackDataUrl}';">`;
 
-            appendBotMessage("Chibs", htmlBody, [{ label: sourceNote }]);
+            appendBotMessage("Chibs", htmlBody, [{ label: diagnostics.join(" | ") }]);
             conversationHistory.push({ role: "assistant", content: replyText });
         }
 
@@ -347,6 +356,54 @@
             ctx.stroke();
         }
 
+        function drawCarOnCanvas(ctx) {
+            ctx.fillStyle = "#e1f5fe";
+            ctx.fillRect(0, 0, 512, 320);
+
+            ctx.fillStyle = "#90a4ae";
+            ctx.fillRect(0, 320, 512, 192);
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.setLineDash([20, 15]);
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(0, 415);
+            ctx.lineTo(512, 415);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = "#ef5350";
+            ctx.strokeStyle = "#212121";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(145, 225, 210, 85, 24);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#bbdefb";
+            ctx.fillRect(165, 240, 75, 52);
+            ctx.fillRect(255, 240, 75, 52);
+
+            ctx.fillStyle = "#e53935";
+            ctx.beginPath();
+            ctx.roundRect(85, 285, 340, 75, 22);
+            ctx.fill();
+            ctx.stroke();
+
+            for (const wx of [155, 355]) {
+                ctx.fillStyle = "#263238";
+                ctx.beginPath();
+                ctx.arc(wx, 362, 38, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#cfd8dc";
+                ctx.beginPath();
+                ctx.arc(wx, 362, 16, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
         function buildFallbackCanvasImage(promptText) {
             const canvas = document.createElement("canvas");
             canvas.width = 512;
@@ -355,6 +412,8 @@
 
             if (/\bcow\b|\bbull\b|\bcalf\b|\bcattle\b/i.test(promptText)) {
                 drawCowOnCanvas(ctx);
+            } else if (/\bcar\b|\btruck\b|\bsuv\b|\bvehicle\b/i.test(promptText)) {
+                drawCarOnCanvas(ctx);
             } else {
                 const grad = ctx.createLinearGradient(0, 0, 512, 512);
                 grad.addColorStop(0, "#e1f5fe");
