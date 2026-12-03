@@ -7,23 +7,35 @@
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         body { font-family: 'Comic Sans MS', cursive, sans-serif; background-color: #ffeb3b; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        #main-container { background: #e1f5fe; padding: 30px; border-radius: 25px; border: 5px solid #03a9f4; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 80vw; height: 80vh; display: flex; gap: 20px; }
+        #main-container { background: #e1f5fe; padding: 30px; border-radius: 25px; border: 5px solid #03a9f4; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 80vw; height: 80vh; display: flex; gap: 20px; position: relative; }
         .panel { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
         .chat-panel { flex: 2; display: flex; flex-direction: column; }
         button { background-color: #ff4081; color: white; border: none; padding: 12px 15px; border-radius: 15px; cursor: pointer; margin: 6px 0; font-weight: bold; }
         .send-btn { background-color: #2e7d32; }
         .send-btn:hover { background-color: #1b5e20; }
+        .sources-btn { background-color: #673ab7; padding: 3px 9px; font-size: 0.78em; border-radius: 10px; margin: 0 0 0 8px; vertical-align: middle; }
+        .sources-btn:hover { background-color: #512da8; }
         input[type="text"] { padding: 12px; border-radius: 10px; border: 2px solid #03a9f4; width: 100%; box-sizing: border-box; }
         #chatHistory { flex-grow: 1; background: white; border: 2px solid #03a9f4; border-radius: 10px; padding: 15px; overflow-y: auto; text-align: left; font-size: 1.05em; }
-        .msg-block { margin-bottom: 10px; }
+        .msg-block { margin-bottom: 12px; }
         .ai-bullet { display: block; margin-left: 16px; }
         #imagePreview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
         .preview-item { position: relative; display: inline-block; }
         .preview-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid #03a9f4; }
         .preview-item span { position: absolute; top: -6px; right: -6px; background: #f50057; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 12px; text-align: center; line-height: 18px; cursor: pointer; }
-        .chat-img { max-width: 120px; max-height: 120px; border-radius: 8px; margin: 4px 4px 0 0; border: 2px solid #03a9f4; }
+        .chat-img { max-width: 140px; max-height: 140px; border-radius: 8px; margin: 4px 4px 0 0; border: 2px solid #03a9f4; }
+        .generated-img { max-width: 260px; max-height: 260px; border-radius: 12px; margin-top: 8px; border: 3px solid #03a9f4; display: block; }
         .btn-row { display: flex; gap: 10px; margin-top: 6px; }
         h1 { color: #f50057; text-align: center; }
+
+        /* Sources popup modal inside tab */
+        #sourcesModalBackdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); justify-content: center; align-items: center; z-index: 1000; }
+        #sourcesModal { background: #fffde7; border: 4px solid #03a9f4; border-radius: 18px; padding: 20px; max-width: 440px; width: 90%; box-shadow: 0 8px 25px rgba(0,0,0,0.3); text-align: left; }
+        #sourcesModalHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        #sourcesModalHeader h4 { margin: 0; color: #512da8; font-size: 1.1em; }
+        #closeSourcesBtn { background: #f50057; color: white; border: none; border-radius: 10px; padding: 4px 10px; cursor: pointer; font-weight: bold; margin: 0; }
+        #sourcesDisclaimer { font-weight: bold; color: #222; margin: 0 0 10px 0; }
+        #sourcesList { margin: 0; padding-left: 18px; color: #333; font-size: 0.95em; }
     </style>
 </head>
 <body>
@@ -55,6 +67,17 @@
         </div>
     </div>
 
+    <div id="sourcesModalBackdrop" onclick="if(event.target.id==='sourcesModalBackdrop') closeSourcesModal()">
+        <div id="sourcesModal">
+            <div id="sourcesModalHeader">
+                <h4>Sources 📚</h4>
+                <button type="button" id="closeSourcesBtn" onclick="closeSourcesModal()">✕</button>
+            </div>
+            <p id="sourcesDisclaimer">This is where I got my info. AI isn't always right, so double-check me.</p>
+            <ul id="sourcesList"></ul>
+        </div>
+    </div>
+
     <script>
         const MAX_IMAGES = 10;
         let currentAssistant = "";
@@ -62,6 +85,7 @@
         let transferPending = false;
         let targetAssistant = "";
         let selectedImages = [];
+        let replySourcesStore = [];
 
         function escapeHtml(str) {
             return String(str)
@@ -85,11 +109,147 @@
             }).join("");
         }
 
+        function extractSources(data, assistantName, extraSources = []) {
+            const found = [...extraSources];
+            const annotations = data?.choices?.[0]?.message?.annotations;
+
+            if (Array.isArray(annotations)) {
+                for (const ann of annotations) {
+                    const url = ann?.url_citation?.url || ann?.url;
+                    const title = ann?.url_citation?.title || ann?.title || url;
+                    if (url) {
+                        found.push({ title, url });
+                    }
+                }
+            }
+
+            if (found.length === 0) {
+                found.push({
+                    label: `${assistantName} via OpenRouter (${data?.model || "openrouter/free"}) — no external web sources were returned for this reply.`
+                });
+            }
+
+            return found;
+        }
+
+        function appendBotMessage(assistantName, htmlBody, sources = []) {
+            const chatBox = document.getElementById("chatHistory");
+            const sourceId = replySourcesStore.length;
+            replySourcesStore.push(sources);
+
+            chatBox.innerHTML +=
+                `<div class='msg-block'>` +
+                `<strong>${escapeHtml(assistantName)}:</strong> ${htmlBody}` +
+                `<button type="button" class="sources-btn" onclick="openSourcesModal(${sourceId})">Sources 🔍</button>` +
+                `</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function openSourcesModal(sourceId) {
+            const listEl = document.getElementById("sourcesList");
+            const items = replySourcesStore[sourceId] || [];
+
+            if (items.length === 0) {
+                listEl.innerHTML = "<li>No specific sources listed for this message.</li>";
+            } else {
+                listEl.innerHTML = items.map((item) => {
+                    if (item.url) {
+                        const safeUrl = escapeHtml(item.url);
+                        const safeTitle = escapeHtml(item.title || item.url);
+                        return `<li><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a></li>`;
+                    }
+                    return `<li>${escapeHtml(item.label || "AI response")}</li>`;
+                }).join("");
+            }
+
+            document.getElementById("sourcesModalBackdrop").style.display = "flex";
+        }
+
+        function closeSourcesModal() {
+            document.getElementById("sourcesModalBackdrop").style.display = "none";
+        }
+
+        function wantsImageCreation(text) {
+            return /\b(create|generate|make|draw|paint|design|render)\b.*\b(image|picture|photo|illustration|art|drawing|graphic)\b|\b(image|picture|photo|illustration|drawing) of\b/i.test(text);
+        }
+
+        function extractImagePrompt(text) {
+            return text
+                .replace(/^(please\s+)?(can you\s+)?(create|generate|make|draw|paint|design|render)\s+(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic)\s*(of|for|about)?\s*/i, "")
+                .trim() || text.trim();
+        }
+
+        async function runChibsImageGeneration(promptText, chatBox) {
+            const cleanPrompt = extractImagePrompt(promptText);
+            const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
+            let finalUrl = fallbackDataUrl;
+            let sourceNote = "Generated in-browser with Chibs's image studio";
+
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "generate-image", prompt: cleanPrompt })
+                });
+                const imgData = await res.json();
+                if (res.ok && imgData.imageUrl) {
+                    finalUrl = imgData.imageUrl;
+                    sourceNote = `Chibs image prompt: "${cleanPrompt}"`;
+                }
+            } catch (_) {
+                // Uses fallback canvas image below if network image endpoint is unreachable
+            }
+
+            const replyText = `Here is the image I created for "${cleanPrompt}"! 🎨🐾`;
+            const htmlBody =
+                `${formatReply(replyText)}` +
+                `<img src="${escapeHtml(finalUrl)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img" onerror="this.onerror=null;this.src='${fallbackDataUrl}';">`;
+
+            appendBotMessage("Chibs", htmlBody, [{ label: sourceNote }]);
+            conversationHistory.push({ role: "assistant", content: replyText });
+        }
+
+        function buildFallbackCanvasImage(promptText) {
+            const canvas = document.createElement("canvas");
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, 512, 512);
+            grad.addColorStop(0, "#e1f5fe");
+            grad.addColorStop(1, "#fff9c4");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.fillStyle = "#03a9f4";
+            ctx.font = "bold 26px sans-serif";
+            ctx.fillText("Chibs Image Studio 🎨", 32, 60);
+
+            ctx.fillStyle = "#222";
+            ctx.font = "22px sans-serif";
+            const words = promptText.split(/\s+/);
+            let line = "";
+            let y = 130;
+            for (const w of words) {
+                const test = line ? `${line} ${w}` : w;
+                if (ctx.measureText(test).width > 440) {
+                    ctx.fillText(line, 32, y);
+                    line = w;
+                    y += 34;
+                } else {
+                    line = test;
+                }
+            }
+            if (line) ctx.fillText(line, 32, y);
+
+            return canvas.toDataURL("image/png");
+        }
+
         function getSystemPrompt(name) {
             if (name === "Oliver") {
                 return "You are Oliver, an IT specialist. Help users troubleshoot devices and analyze any images they upload. If the user asks about anything non-electronics related OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
             }
-            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, and any images they upload, but you cannot help with electronics. If the user asks about electronics OR asks to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
+            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, create images when asked, and analyze any images they upload, but you cannot help with electronics. If the user asks about electronics OR asks to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
         }
 
         function checkCaptcha() {
@@ -115,9 +275,10 @@
 
             const greeting = name === "Oliver"
                 ? "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
+                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc., or ask me to create images! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
 
-            document.getElementById("chatHistory").innerHTML = "<div class='msg-block'><strong>" + escapeHtml(name) + ":</strong> " + formatReply(greeting) + "</div>";
+            document.getElementById("chatHistory").innerHTML = "";
+            appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres Computer Support` }]);
             conversationHistory.push({ role: "assistant", content: greeting });
         }
 
@@ -205,6 +366,28 @@
             selectedImages = [];
             renderPreviews();
 
+            // Special flow: Oliver cannot make images -> exact message + transfer to Chibs with full info
+            if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
+                const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
+                appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
+                conversationHistory.push({ role: "assistant", content: oliverLine });
+
+                currentAssistant = "Chibs";
+                transferPending = false;
+                targetAssistant = "";
+                chatBox.innerHTML += "<div class='msg-block'><em>System: Transferring you to Chibs with your conversation history...</em></div>";
+                conversationHistory[0] = { role: "system", content: getSystemPrompt("Chibs") };
+
+                await runChibsImageGeneration(msg, chatBox);
+                return;
+            }
+
+            // If Chibs is already active and user asks to create an image
+            if (currentAssistant === "Chibs" && msg && wantsImageCreation(msg)) {
+                await runChibsImageGeneration(msg, chatBox);
+                return;
+            }
+
             if (transferPending) {
                 currentAssistant = targetAssistant;
                 transferPending = false;
@@ -232,7 +415,8 @@
                 }
 
                 const botReply = data.choices[0].message.content;
-                chatBox.innerHTML += "<div class='msg-block'><strong>" + escapeHtml(currentAssistant) + ":</strong> " + formatReply(botReply) + "</div>";
+                const sources = extractSources(data, currentAssistant);
+                appendBotMessage(currentAssistant, formatReply(botReply), sources);
                 conversationHistory.push({ role: "assistant", content: botReply });
 
                 if (botReply.toLowerCase().includes("out of my expertise")) {
