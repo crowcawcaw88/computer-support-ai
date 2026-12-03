@@ -82,9 +82,9 @@
 
         .tiny-status {
             color: #94a3b8;
-            font-size: 0.82em;
+            font-size: 0.85em;
             margin-top: 8px;
-            min-height: 18px;
+            min-height: 20px;
         }
 
         button {
@@ -560,7 +560,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Support 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v11 ready</div>
+            <div class="tiny-status" id="entryStatus">Please complete the reCAPTCHA above 🛡️</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -616,17 +616,9 @@
     </div>
 
     <script>
-        document.getElementById("enterSupportBtn").addEventListener("click", function () {
-            try {
-                document.getElementById("security-panel").style.display = "none";
-                document.getElementById("assistant-panel").style.display = "flex";
-            } catch (err) {
-                alert("Error opening assistant picker: " + err.message);
-            }
-        });
-    </script>
+        const RATE_LIMIT_RETRY_MSG = "I'm sorry, but we had an error. We will try again, but wait a moment.";
+        const RATE_LIMIT_INTERVAL_MS = 10000;
 
-    <script>
         const MAX_IMAGES = 10;
         let currentAssistant = "";
         let conversationHistory = [];
@@ -640,6 +632,77 @@
         let captionsEnabled = false;
         let talkSafetyTimer = null;
         let isSpeakingNow = false;
+        let rateLimitRetryTimer = null;
+        let rateLimitNoticeShown = false;
+
+        function clearRateLimitRetry() {
+            if (rateLimitRetryTimer) {
+                clearTimeout(rateLimitRetryTimer);
+                rateLimitRetryTimer = null;
+            }
+            rateLimitNoticeShown = false;
+        }
+
+        function isRateLimitError(responseStatus, data, errMsgText) {
+            if (responseStatus === 429) return true;
+            const combined = `${errMsgText || ""} ${data?.error?.code || ""} ${data?.error?.type || ""}`.toLowerCase();
+            return (
+                combined.includes("rate limit") ||
+                combined.includes("rate-limit") ||
+                combined.includes("too many requests") ||
+                combined.includes("quota exceeded") ||
+                combined.includes("429")
+            );
+        }
+
+        function getCaptchaToken() {
+            try {
+                if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
+                    return String(window.grecaptcha.getResponse() || "").trim();
+                }
+            } catch (_) {
+                // Ignore grecaptcha lookup errors
+            }
+            return "";
+        }
+
+        function openAssistantPicker() {
+            const statusEl = document.getElementById("entryStatus");
+            const token = getCaptchaToken();
+
+            if (!token) {
+                if (statusEl) {
+                    statusEl.textContent = "Please complete the reCAPTCHA check before entering support! 🛡️";
+                }
+                return false;
+            }
+
+            if (statusEl) {
+                statusEl.textContent = "Verified! Opening assistant picker...";
+            }
+            const secPanel = document.getElementById("security-panel");
+            const astPanel = document.getElementById("assistant-panel");
+
+            if (secPanel) {
+                secPanel.style.display = "none";
+            }
+            if (astPanel) {
+                astPanel.style.display = "flex";
+            }
+            return true;
+        }
+
+        document.getElementById("enterSupportBtn").addEventListener("click", function () {
+            try {
+                openAssistantPicker();
+            } catch (err) {
+                alert("Error opening assistant picker: " + err.message);
+            }
+        });
+
+        function checkCaptcha() {
+            return openAssistantPicker();
+        }
 
         function applyFaceScreenMode(enable) {
             const container = document.getElementById("main-container");
@@ -655,26 +718,6 @@
             } catch (_) {
                 // Keep .face-fullscreen active even if browser fullscreen is blocked
             }
-        }
-
-        function openAssistantPicker() {
-            const statusEl = document.getElementById("entryStatus");
-            const secPanel = document.getElementById("security-panel");
-            const astPanel = document.getElementById("assistant-panel");
-
-            if (statusEl) {
-                statusEl.textContent = "Opening assistant picker...";
-            }
-            if (secPanel) {
-                secPanel.style.display = "none";
-            }
-            if (astPanel) {
-                astPanel.style.display = "flex";
-            }
-        }
-
-        function checkCaptcha() {
-            openAssistantPicker();
         }
 
         function syncControlButtons() {
@@ -863,6 +906,7 @@
         }
 
         function backToAssistantPicker() {
+            clearRateLimitRetry();
             if ("speechSynthesis" in window) {
                 window.speechSynthesis.cancel();
             }
@@ -1226,6 +1270,7 @@
         }
 
         function selectAssistant(name) {
+            clearRateLimitRetry();
             currentAssistant = name;
             transferPending = false;
             targetAssistant = "";
@@ -1304,10 +1349,62 @@
                 .join("");
         }
 
+        async function requestAssistantCompletion(assistantForTurn) {
+            const chatBox = document.getElementById("chatHistory");
+
+            try {
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ messages: conversationHistory })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.choices || !data.choices[0]) {
+                    const errMsg = data.error?.message || data.error || "No response from AI.";
+                    if (isRateLimitError(response.status, data, errMsg)) {
+                        if (!rateLimitNoticeShown) {
+                            rateLimitNoticeShown = true;
+                            appendBotMessage(assistantForTurn, formatReply(RATE_LIMIT_RETRY_MSG), [{ label: "Rate-limit auto-retry (every 10s)" }]);
+                            speakAssistantReply(assistantForTurn, RATE_LIMIT_RETRY_MSG);
+                        }
+                        rateLimitRetryTimer = setTimeout(() => {
+                            requestAssistantCompletion(assistantForTurn);
+                        }, RATE_LIMIT_INTERVAL_MS);
+                        return;
+                    }
+
+                    clearRateLimitRetry();
+                    chatBox.innerHTML += "<div class='msg-block system-msg-block'>System error: " + escapeHtml(errMsg) + " 🐾</div>";
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    return;
+                }
+
+                clearRateLimitRetry();
+                const botReply = data.choices[0].message.content;
+                const sources = extractSources(data, assistantForTurn);
+                appendBotMessage(assistantForTurn, formatReply(botReply), sources);
+                conversationHistory.push({ role: "assistant", content: botReply });
+                speakAssistantReply(assistantForTurn, botReply);
+
+                if (botReply.toLowerCase().includes("out of my expertise")) {
+                    transferPending = true;
+                    targetAssistant = assistantForTurn === "Oliver" ? "Chibs" : "Oliver";
+                }
+            } catch (error) {
+                clearRateLimitRetry();
+                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Connection error! 🐾</div>";
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
         async function sendMessage() {
             const input = document.getElementById("userMessage");
             const msg = input.value.trim();
             if (!msg && selectedImages.length === 0) return;
+
+            clearRateLimitRetry();
 
             const chatBox = document.getElementById("chatHistory");
             const imagesToSend = [...selectedImages];
@@ -1367,35 +1464,7 @@
                 });
             }
 
-            try {
-                const response = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ messages: conversationHistory })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok || !data.choices || !data.choices[0]) {
-                    const errMsg = data.error?.message || data.error || "No response from AI.";
-                    chatBox.innerHTML += "<div class='msg-block system-msg-block'>System error: " + escapeHtml(errMsg) + " 🐾</div>";
-                    return;
-                }
-
-                const botReply = data.choices[0].message.content;
-                const sources = extractSources(data, currentAssistant);
-                appendBotMessage(currentAssistant, formatReply(botReply), sources);
-                conversationHistory.push({ role: "assistant", content: botReply });
-                speakAssistantReply(currentAssistant, botReply);
-
-                if (botReply.toLowerCase().includes("out of my expertise")) {
-                    transferPending = true;
-                    targetAssistant = currentAssistant === "Oliver" ? "Chibs" : "Oliver";
-                }
-            } catch (error) {
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Connection error! 🐾</div>";
-            }
-
+            await requestAssistantCompletion(currentAssistant);
             chatBox.scrollTop = chatBox.scrollHeight;
         }
     </script>
