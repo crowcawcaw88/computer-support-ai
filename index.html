@@ -65,6 +65,13 @@
             max-width: 360px;
         }
 
+        .tiny-status {
+            color: #94a3b8;
+            font-size: 0.82em;
+            margin-top: 8px;
+            min-height: 18px;
+        }
+
         button {
             background: #2563eb;
             color: white;
@@ -288,7 +295,6 @@
             margin-top: 8px;
         }
 
-        /* Sources popup modal inside tab */
         #sourcesModalBackdrop {
             display: none;
             position: fixed;
@@ -368,7 +374,8 @@
             <h1>Five Acres Support 🐱⚡</h1>
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
-            <button type="button" onclick="checkCaptcha()">Enter Support 🚀</button>
+            <button type="button" id="enterSupportBtn" onclick="openAssistantPicker()">Enter Support 🚀</button>
+            <div class="tiny-status" id="entryStatus">UI v3 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -415,6 +422,33 @@
         let targetAssistant = "";
         let selectedImages = [];
         let replySourcesStore = [];
+
+        function openAssistantPicker() {
+            const statusEl = document.getElementById("entryStatus");
+            const secPanel = document.getElementById("security-panel");
+            const astPanel = document.getElementById("assistant-panel");
+
+            if (statusEl) {
+                statusEl.textContent = "Opening assistant picker...";
+            }
+            if (secPanel) {
+                secPanel.style.display = "none";
+            }
+            if (astPanel) {
+                astPanel.style.display = "flex";
+            }
+        }
+
+        function checkCaptcha() {
+            openAssistantPicker();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById("enterSupportBtn");
+            if (btn) {
+                btn.addEventListener("click", openAssistantPicker);
+            }
+        });
 
         function escapeHtml(str) {
             return String(str)
@@ -801,23 +835,6 @@
                 return "You are Oliver, an IT specialist. Help users troubleshoot devices and analyze any images they upload. If the user asks about anything non-electronics related OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
             }
             return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, create brand-new images from text prompts when asked, and analyze/describe uploaded images. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Do not help with electronics; if asked about electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
-        }
-
-        function checkCaptcha() {
-            try {
-                if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
-                    const token = window.grecaptcha.getResponse();
-                    if (!token) {
-                        alert("Please complete the puzzle! 🐾");
-                        return;
-                    }
-                }
-            } catch (_) {
-                // If reCAPTCHA widget isn't active on this host, allow entering support
-            }
-
-            document.getElementById("security-panel").style.display = "none";
-            document.getElementById("assistant-panel").style.display = "flex";
         }
 
         function selectAssistant(name) {
