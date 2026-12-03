@@ -123,14 +123,6 @@
             background: #334155;
         }
 
-        .video-btn {
-            background: #7c3aed;
-        }
-
-        .video-btn:hover {
-            background: #8b5cf6;
-        }
-
         .send-btn {
             background: #16a34a;
         }
@@ -482,21 +474,10 @@
             vertical-align: bottom;
         }
 
-        .generated-video {
-            width: 100%;
-            max-width: 360px;
-            border-radius: 14px;
-            margin-top: 10px;
-            border: 2px solid #a855f7;
-            display: block;
-            background: #091021;
-        }
-
         .btn-row {
             display: flex;
             gap: 10px;
             margin-top: 8px;
-            flex-wrap: wrap;
         }
 
         #sourcesModalBackdrop {
@@ -579,14 +560,14 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Support 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v10 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v11 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
             <h3>Pick your assistant 🤖</h3>
-            <p class="subtitle">Oliver helps with electronics. Chibs helps with everyday stuff, images, and videos.</p>
+            <p class="subtitle">Oliver helps with electronics. Chibs helps with everyday stuff and images.</p>
             <button type="button" onclick="selectAssistant('Oliver')">Oliver (Electronics) 💻</button>
-            <button type="button" class="chibs-btn" onclick="selectAssistant('Chibs')">Chibs (Other, Images &amp; Video) 🎨</button>
+            <button type="button" class="chibs-btn" onclick="selectAssistant('Chibs')">Chibs (Other &amp; Images) 🎨</button>
         </div>
 
         <div class="chat-panel" id="chat-panel" style="display: none;">
@@ -617,7 +598,6 @@
                 <div id="imagePreview"></div>
                 <div class="btn-row">
                     <button type="button" class="upload-btn" onclick="document.getElementById('imageInput').click()" style="flex: 1;">Submit Image (Max 10) 🖼️</button>
-                    <button type="button" class="video-btn" onclick="triggerVideoPrompt()" style="flex: 1;">Make Video 🎬</button>
                     <button type="button" class="send-btn" onclick="sendMessage()" style="flex: 2;">Send 💌</button>
                 </div>
             </div>
@@ -821,7 +801,6 @@
             isSpeakingNow = true;
             setTalkingState(true);
 
-            // Long safety net (45s) only in case a browser never fires speechSynthesis onend
             talkSafetyTimer = setTimeout(() => {
                 stopSpeakingAnimation();
             }, 45000);
@@ -879,7 +858,7 @@
         function updateActiveAgentUI(name) {
             const label = document.getElementById("activeAgentLabel");
             if (label) {
-                label.textContent = name === "Oliver" ? "Oliver (Electronics) 💻" : "Chibs (Everyday, Images & Video) 🎨";
+                label.textContent = name === "Oliver" ? "Oliver (Electronics) 💻" : "Chibs (Everyday & Images) 🎨";
             }
         }
 
@@ -961,186 +940,10 @@
             return /^\s*(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|design|render)\s+(me\s+)?(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic)\b/i.test(text);
         }
 
-        function wantsVideoCreation(text) {
-            return /\b(create|generate|make|render|animate)\b.*\b(video|clip|animation|movie)\b|\bvideo\s+(of|about|for)\b/i.test(text);
-        }
-
-        function extractMediaPrompt(text) {
+        function extractImagePrompt(text) {
             return text
-                .replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|design|render|animate)\s+(me\s+)?(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic|video|clip|animation|movie)\s*(of|for|about)?\s*/i, "")
+                .replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|design|render)\s+(me\s+)?(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic)\s*(of|for|about)?\s*/i, "")
                 .trim() || text.trim();
-        }
-
-        function triggerVideoPrompt() {
-            const input = document.getElementById("userMessage");
-            const currentVal = input.value.trim();
-            if (!currentVal) {
-                input.value = "Make a video of a happy yellow smiley face bouncing";
-                input.focus();
-                return;
-            }
-            if (!wantsVideoCreation(currentVal)) {
-                input.value = `Make a video of ${currentVal}`;
-            }
-            sendMessage();
-        }
-
-        async function recordLocalCanvasVideo(promptText, durationMs = 3000) {
-            const canvas = document.createElement("canvas");
-            canvas.width = 480;
-            canvas.height = 320;
-            const ctx = canvas.getContext("2d");
-
-            if (typeof MediaRecorder === "undefined" || typeof canvas.captureStream !== "function") {
-                return null;
-            }
-
-            const stream = canvas.captureStream(24);
-            let mimeType = "video/webm";
-            if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
-                mimeType = "video/webm;codecs=vp9";
-            } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
-                mimeType = "video/webm;codecs=vp8";
-            }
-
-            return new Promise((resolve) => {
-                const chunks = [];
-                let recorder;
-                try {
-                    recorder = new MediaRecorder(stream, { mimeType });
-                } catch (_) {
-                    resolve(null);
-                    return;
-                }
-
-                recorder.ondataavailable = (e) => {
-                    if (e.data && e.data.size > 0) chunks.push(e.data);
-                };
-                recorder.onstop = () => {
-                    const blob = new Blob(chunks, { type: mimeType });
-                    resolve(URL.createObjectURL(blob));
-                };
-
-                const startTime = performance.now();
-                recorder.start();
-
-                function renderFrame(now) {
-                    const elapsed = now - startTime;
-                    const t = elapsed / 1000;
-
-                    const bg = ctx.createLinearGradient(0, 0, 480, 320);
-                    bg.addColorStop(0, "#172554");
-                    bg.addColorStop(1, "#091021");
-                    ctx.fillStyle = bg;
-                    ctx.fillRect(0, 0, 480, 320);
-
-                    const bounce = Math.sin(t * 7) * 14;
-                    const cx = 135;
-                    const cy = 155 + bounce;
-
-                    ctx.fillStyle = "#facc15";
-                    ctx.strokeStyle = "#ca8a04";
-                    ctx.lineWidth = 4;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 62, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    ctx.fillStyle = "#1e293b";
-                    ctx.beginPath();
-                    ctx.arc(cx - 20, cy - 14, 7, 0, Math.PI * 2);
-                    ctx.arc(cx + 20, cy - 14, 7, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.strokeStyle = "#1e293b";
-                    ctx.lineWidth = 6;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy + 6, 30, 0.15 * Math.PI, 0.85 * Math.PI);
-                    ctx.stroke();
-
-                    ctx.fillStyle = "#38bdf8";
-                    ctx.font = "bold 20px sans-serif";
-                    ctx.fillText("Chibs Video Studio 🎬", 220, 95);
-
-                    ctx.fillStyle = "#fef08a";
-                    ctx.font = "17px sans-serif";
-                    const label = promptText.slice(0, 28);
-                    ctx.fillText(label, 220, 135);
-
-                    ctx.fillStyle = "#94a3b8";
-                    ctx.font = "14px sans-serif";
-                    ctx.fillText("Local Canvas Clip • Five Acres Support", 220, 175);
-
-                    if (elapsed < durationMs) {
-                        requestAnimationFrame(renderFrame);
-                    } else if (recorder.state !== "inactive") {
-                        recorder.stop();
-                    }
-                }
-
-                requestAnimationFrame(renderFrame);
-            });
-        }
-
-        async function runChibsVideoGeneration(promptText) {
-            const cleanPrompt = extractMediaPrompt(promptText);
-            const chatBox = document.getElementById("chatHistory");
-            const statusId = "chibs-vid-status-" + Date.now();
-
-            chatBox.innerHTML += `<div class='msg-block system-msg-block' id='${statusId}'>Chibs is making a video clip for "${escapeHtml(cleanPrompt)}"... 🎬</div>`;
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            const diagnostics = [];
-            let videoUrl = null;
-
-            try {
-                const res = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "generate-video", prompt: cleanPrompt })
-                });
-                diagnostics.push(`API status: ${res.status}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data?.videoUrl) {
-                        videoUrl = data.videoUrl;
-                        diagnostics.push("Loaded video URL from /api/chat");
-                    }
-                }
-            } catch (err) {
-                diagnostics.push(`API check: ${err.message}`);
-            }
-
-            if (!videoUrl) {
-                videoUrl = await recordLocalCanvasVideo(cleanPrompt, 3000);
-                if (videoUrl) {
-                    diagnostics.push("Generated local animated WebM clip in browser");
-                } else {
-                    diagnostics.push("Browser video recording unavailable; used image fallback");
-                }
-            }
-
-            const statusEl = document.getElementById(statusId);
-            if (statusEl) statusEl.remove();
-
-            if (videoUrl) {
-                const replyText = `Here is your video clip for "${cleanPrompt}"! 🎬✨`;
-                const htmlBody =
-                    `${formatReply(replyText)}<br>` +
-                    `<video src="${escapeHtml(videoUrl)}" class="generated-video" controls autoplay loop playsinline></video>`;
-                appendBotMessage("Chibs", htmlBody, [{ label: diagnostics.join(" | ") }]);
-                conversationHistory.push({ role: "assistant", content: replyText });
-                speakAssistantReply("Chibs", replyText);
-            } else {
-                const fallbackImg = buildFallbackCanvasImage(cleanPrompt);
-                const replyText = `I couldn't record a video file in this browser, so here is an illustrated frame for "${cleanPrompt}"! 🎨`;
-                const htmlBody =
-                    `${formatReply(replyText)}<br>` +
-                    `<img src="${escapeHtml(fallbackImg)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img">`;
-                appendBotMessage("Chibs", htmlBody, [{ label: diagnostics.join(" | ") }]);
-                conversationHistory.push({ role: "assistant", content: replyText });
-                speakAssistantReply("Chibs", replyText);
-            }
         }
 
         function loadImageWithTimeout(url, timeoutMs = 12000) {
@@ -1177,7 +980,7 @@
         }
 
         async function runChibsImageGeneration(promptText) {
-            const cleanPrompt = extractMediaPrompt(promptText);
+            const cleanPrompt = extractImagePrompt(promptText);
             const chatBox = document.getElementById("chatHistory");
             const statusId = "chibs-img-status-" + Date.now();
 
@@ -1419,7 +1222,7 @@
             if (name === "Oliver") {
                 return "You are Oliver, an IT specialist. Help users troubleshoot devices and analyze any images they upload. If the user asks about anything non-electronics related OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
             }
-            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, create brand-new images and short video clips from text prompts when asked, and analyze/describe uploaded images. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Do not help with electronics; if asked about electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
+            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, create brand-new images from text prompts when asked, and analyze/describe uploaded images. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Do not help with electronics; if asked about electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
         }
 
         function selectAssistant(name) {
@@ -1438,7 +1241,7 @@
 
             const greeting = name === "Oliver"
                 ? "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc., or ask me to create images or videos! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
+                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc., or ask me to create images! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
 
             document.getElementById("chatHistory").innerHTML = "";
             appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres Computer Support` }]);
@@ -1529,24 +1332,6 @@
             input.value = "";
             selectedImages = [];
             renderPreviews();
-
-            if (msg && wantsVideoCreation(msg)) {
-                if (currentAssistant === "Oliver") {
-                    const oliverLine = "I cannot make videos right now, but my friend Chibs can! I will transfer you now so he can make that video";
-                    appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver video handoff rule" }]);
-                    conversationHistory.push({ role: "assistant", content: oliverLine });
-                    speakAssistantReply("Oliver", oliverLine);
-
-                    currentAssistant = "Chibs";
-                    transferPending = false;
-                    targetAssistant = "";
-                    updateActiveAgentUI("Chibs");
-                    chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to Chibs with your conversation history...</div>";
-                    conversationHistory[0] = { role: "system", content: getSystemPrompt("Chibs") };
-                }
-                await runChibsVideoGeneration(msg);
-                return;
-            }
 
             if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
                 const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
