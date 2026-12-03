@@ -14,6 +14,8 @@
         .send-btn:hover { background-color: #1b5e20; }
         input[type="text"] { padding: 12px; border-radius: 10px; border: 2px solid #03a9f4; width: 100%; box-sizing: border-box; }
         #chatHistory { flex-grow: 1; background: white; border: 2px solid #03a9f4; border-radius: 10px; padding: 15px; overflow-y: auto; text-align: left; font-size: 1.05em; }
+        .msg-block { margin-bottom: 10px; }
+        .ai-bullet { display: block; margin-left: 16px; }
         #imagePreview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
         .preview-item { position: relative; display: inline-block; }
         .preview-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid #03a9f4; }
@@ -45,7 +47,7 @@
                 <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
                 <div id="imagePreview"></div>
                 <div class="btn-row">
-                    <button type="button" onclick="document.getElementById('imageInput').click()" style="background-color: #03a9f4; flex: 1;">Submit Image (Max 5) 🖼️</button>
+                    <button type="button" onclick="document.getElementById('imageInput').click()" style="background-color: #03a9f4; flex: 1;">Submit Image (Max 10) 🖼️</button>
                     <button type="button" class="send-btn" onclick="sendMessage()" style="flex: 2;">Send 💌</button>
                 </div>
             </div>
@@ -53,11 +55,34 @@
     </div>
 
     <script>
+        const MAX_IMAGES = 10;
         let currentAssistant = "";
         let conversationHistory = [];
         let transferPending = false;
         let targetAssistant = "";
         let selectedImages = [];
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function formatReply(text) {
+            const safe = escapeHtml(text);
+            const withBold = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+            const lines = withBold.split(/\r?\n/);
+
+            return lines.map((line, index) => {
+                const bulletMatch = line.match(/^\s*[\*\-]\s+(.*)$/);
+                if (bulletMatch) {
+                    return `<span class="ai-bullet">• ${bulletMatch[1]}</span>`;
+                }
+                return index < lines.length - 1 ? `${line}<br>` : line;
+            }).join("");
+        }
 
         function getSystemPrompt(name) {
             if (name === "Oliver") {
@@ -91,7 +116,7 @@
                 ? "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
                 : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
 
-            document.getElementById("chatHistory").innerHTML = "<div><strong>" + name + ":</strong> " + greeting + "</div>";
+            document.getElementById("chatHistory").innerHTML = "<div class='msg-block'><strong>" + escapeHtml(name) + ":</strong> " + formatReply(greeting) + "</div>";
             conversationHistory.push({ role: "assistant", content: greeting });
         }
 
@@ -126,10 +151,10 @@
 
         async function handleImageSelect(event) {
             const files = Array.from(event.target.files);
-            if (selectedImages.length + files.length > 5) {
-                alert("You can only submit up to 5 images at a time! 🖼️");
+            if (selectedImages.length + files.length > MAX_IMAGES) {
+                alert(`You can only submit up to ${MAX_IMAGES} images at a time! 🖼️`);
             }
-            const allowed = files.slice(0, 5 - selectedImages.length);
+            const allowed = files.slice(0, MAX_IMAGES - selectedImages.length);
             for (const file of allowed) {
                 const dataUrl = await compressImage(file);
                 selectedImages.push(dataUrl);
@@ -158,7 +183,7 @@
             const chatBox = document.getElementById("chatHistory");
             const imagesToSend = [...selectedImages];
 
-            let userHtml = "<div><strong>You:</strong> " + (msg || "<em>(Sent images)</em>");
+            let userHtml = "<div class='msg-block'><strong>You:</strong> " + (msg ? escapeHtml(msg) : "<em>(Sent images)</em>");
             if (imagesToSend.length > 0) {
                 userHtml += "<br>" + imagesToSend.map((src) => `<img src="${src}" class="chat-img">`).join("");
             }
@@ -182,7 +207,7 @@
             if (transferPending) {
                 currentAssistant = targetAssistant;
                 transferPending = false;
-                chatBox.innerHTML += "<div><em>System: Transferring you to " + currentAssistant + "...</em></div>";
+                chatBox.innerHTML += "<div class='msg-block'><em>System: Transferring you to " + escapeHtml(currentAssistant) + "...</em></div>";
                 conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
                 conversationHistory.push({
                     role: "system",
@@ -201,12 +226,12 @@
 
                 if (!response.ok || !data.choices || !data.choices[0]) {
                     const errMsg = data.error?.message || data.error || "No response from AI.";
-                    chatBox.innerHTML += "<div><em>System error: " + errMsg + " 🐾</em></div>";
+                    chatBox.innerHTML += "<div class='msg-block'><em>System error: " + escapeHtml(errMsg) + " 🐾</em></div>";
                     return;
                 }
 
                 const botReply = data.choices[0].message.content;
-                chatBox.innerHTML += "<div><strong>" + currentAssistant + ":</strong> " + botReply + "</div>";
+                chatBox.innerHTML += "<div class='msg-block'><strong>" + escapeHtml(currentAssistant) + ":</strong> " + formatReply(botReply) + "</div>";
                 conversationHistory.push({ role: "assistant", content: botReply });
 
                 if (botReply.toLowerCase().includes("out of my expertise")) {
@@ -214,7 +239,7 @@
                     targetAssistant = currentAssistant === "Oliver" ? "Chibs" : "Oliver";
                 }
             } catch (error) {
-                chatBox.innerHTML += "<div><em>System: Connection error! 🐾</em></div>";
+                chatBox.innerHTML += "<div class='msg-block'><em>System: Connection error! 🐾</em></div>";
             }
 
             chatBox.scrollTop = chatBox.scrollHeight;
