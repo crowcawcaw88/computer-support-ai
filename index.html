@@ -34,6 +34,20 @@
             position: relative;
         }
 
+        #main-container.face-fullscreen,
+        :fullscreen #main-container,
+        :-webkit-full-screen #main-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            max-height: none;
+            border-radius: 0;
+            padding: 28px;
+            z-index: 900;
+        }
+
         .panel {
             flex: 1;
             display: flex;
@@ -200,17 +214,25 @@
             box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
             position: relative;
             flex-shrink: 0;
-            transition: transform 0.12s ease;
+            transition: transform 0.12s ease, width 0.2s ease, height 0.2s ease;
+        }
+
+        #main-container.face-fullscreen #smileyFace,
+        :fullscreen #smileyFace,
+        :-webkit-full-screen #smileyFace {
+            width: 72px;
+            height: 72px;
+            box-shadow: 0 0 24px rgba(250, 204, 21, 0.75);
         }
 
         #smileyFace.talking {
             animation: smileyBounce 0.28s infinite alternate ease-in-out;
-            box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
+            box-shadow: 0 0 24px rgba(250, 204, 21, 0.9);
         }
 
         @keyframes smileyBounce {
             0% { transform: translateY(0px) rotate(-4deg) scale(1); }
-            50% { transform: translateY(-4px) rotate(0deg) scale(1.06); }
+            50% { transform: translateY(-5px) rotate(0deg) scale(1.06); }
             100% { transform: translateY(1px) rotate(4deg) scale(1.02); }
         }
 
@@ -223,8 +245,24 @@
             top: 14px;
         }
 
+        #main-container.face-fullscreen .smiley-eye,
+        :fullscreen .smiley-eye,
+        :-webkit-full-screen .smiley-eye {
+            width: 8px;
+            height: 11px;
+            top: 22px;
+        }
+
         .smiley-eye.left { left: 13px; }
         .smiley-eye.right { right: 13px; }
+
+        #main-container.face-fullscreen .smiley-eye.left,
+        :fullscreen .smiley-eye.left,
+        :-webkit-full-screen .smiley-eye.left { left: 20px; }
+
+        #main-container.face-fullscreen .smiley-eye.right,
+        :fullscreen .smiley-eye.right,
+        :-webkit-full-screen .smiley-eye.right { right: 20px; }
 
         .smiley-mouth {
             width: 20px;
@@ -238,11 +276,26 @@
             transition: all 0.12s ease;
         }
 
+        #main-container.face-fullscreen .smiley-mouth,
+        :fullscreen .smiley-mouth,
+        :-webkit-full-screen .smiley-mouth {
+            width: 32px;
+            height: 16px;
+            border-bottom-width: 4.5px;
+            bottom: 15px;
+        }
+
         #smileyFace.talking .smiley-mouth {
             height: 13px;
             background: #7f1d1d;
             border: 2px solid #1e293b;
             border-radius: 4px 4px 14px 14px;
+        }
+
+        #main-container.face-fullscreen #smileyFace.talking .smiley-mouth,
+        :fullscreen #smileyFace.talking .smiley-mouth,
+        :-webkit-full-screen #smileyFace.talking .smiley-mouth {
+            height: 20px;
         }
 
         .dot {
@@ -464,7 +517,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn" onclick="openAssistantPicker()">Enter Support 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v4 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v6 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -525,10 +578,26 @@
         let selectedImages = [];
         let replySourcesStore = [];
 
-        let faceEnabled = true;
+        let faceEnabled = false;
         let audioEnabled = true;
         let captionsEnabled = false;
         let talkAnimationTimer = null;
+
+        function applyFaceScreenMode(enable) {
+            const container = document.getElementById("main-container");
+            if (container) {
+                container.classList.toggle("face-fullscreen", enable);
+            }
+            try {
+                if (enable && !document.fullscreenElement && container?.requestFullscreen) {
+                    container.requestFullscreen().catch(() => {});
+                } else if (!enable && document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (_) {
+                // CSS .face-fullscreen still fills the whole screen if browser fullscreen is blocked
+            }
+        }
 
         function openAssistantPicker() {
             const statusEl = document.getElementById("entryStatus");
@@ -565,6 +634,8 @@
             const capBtn = document.getElementById("toggleCaptionsBtn");
             const capBox = document.getElementById("liveCaptionBox");
 
+            applyFaceScreenMode(faceEnabled);
+
             if (faceEl) {
                 faceEl.style.display = faceEnabled ? "block" : "none";
             }
@@ -588,6 +659,9 @@
 
         function toggleFace() {
             faceEnabled = !faceEnabled;
+            if (!faceEnabled) {
+                setTalkingState(false);
+            }
             syncControlButtons();
         }
 
@@ -1045,190 +1119,3 @@
 
             ctx.fillStyle = "#94a3b8";
             ctx.font = "bold 17px sans-serif";
-            ctx.fillText(`Chibs Studio: ${promptText}`, 20, 488);
-
-            return canvas.toDataURL("image/png");
-        }
-
-        function getSystemPrompt(name) {
-            if (name === "Oliver") {
-                return "You are Oliver, an IT specialist. Help users troubleshoot devices and analyze any images they upload. If the user asks about anything non-electronics related OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
-            }
-            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, create brand-new images from text prompts when asked, and analyze/describe uploaded images. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Do not help with electronics; if asked about electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
-        }
-
-        function selectAssistant(name) {
-            currentAssistant = name;
-            transferPending = false;
-            targetAssistant = "";
-            selectedImages = [];
-            renderPreviews();
-            updateActiveAgentUI(name);
-            syncControlButtons();
-
-            document.getElementById("assistant-panel").style.display = "none";
-            document.getElementById("chat-panel").style.display = "flex";
-
-            conversationHistory = [{ role: "system", content: getSystemPrompt(name) }];
-
-            const greeting = name === "Oliver"
-                ? "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc., or ask me to create images! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
-
-            document.getElementById("chatHistory").innerHTML = "";
-            appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres Computer Support` }]);
-            conversationHistory.push({ role: "assistant", content: greeting });
-        }
-
-        function compressImage(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const maxDim = 1024;
-                        let { width, height } = img;
-                        if (width > maxDim || height > maxDim) {
-                            if (width > height) {
-                                height = Math.round((height * maxDim) / width);
-                                width = maxDim;
-                            } else {
-                                width = Math.round((width * maxDim) / height);
-                                height = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement("canvas");
-                        canvas.width = width;
-                        canvas.height = height;
-                        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL("image/jpeg", 0.8));
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleImageSelect(event) {
-            const files = Array.from(event.target.files);
-            if (selectedImages.length + files.length > MAX_IMAGES) {
-                alert(`You can only submit up to ${MAX_IMAGES} images at a time! 🖼️`);
-            }
-            const allowed = files.slice(0, MAX_IMAGES - selectedImages.length);
-            for (const file of allowed) {
-                const dataUrl = await compressImage(file);
-                selectedImages.push(dataUrl);
-            }
-            event.target.value = "";
-            renderPreviews();
-        }
-
-        function removeImage(index) {
-            selectedImages.splice(index, 1);
-            renderPreviews();
-        }
-
-        function renderPreviews() {
-            const container = document.getElementById("imagePreview");
-            container.innerHTML = selectedImages
-                .map((src, i) => `<div class="preview-item"><img src="${src}"><span onclick="removeImage(${i})">×</span></div>`)
-                .join("");
-        }
-
-        async function sendMessage() {
-            const input = document.getElementById("userMessage");
-            const msg = input.value.trim();
-            if (!msg && selectedImages.length === 0) return;
-
-            const chatBox = document.getElementById("chatHistory");
-            const imagesToSend = [...selectedImages];
-
-            let userHtml = "<div class='msg-block user-msg-block'><strong>You:</strong> " + (msg ? escapeHtml(msg) : "<em>(Sent images)</em>");
-            if (imagesToSend.length > 0) {
-                userHtml += "<br>" + imagesToSend.map((src) => `<img src="${src}" class="chat-img">`).join("");
-            }
-            userHtml += "</div>";
-            chatBox.innerHTML += userHtml;
-
-            if (imagesToSend.length > 0) {
-                const contentParts = [{ type: "text", text: msg || "Please look at these images." }];
-                imagesToSend.forEach((url) => {
-                    contentParts.push({ type: "image_url", image_url: { url } });
-                });
-                conversationHistory.push({ role: "user", content: contentParts });
-            } else {
-                conversationHistory.push({ role: "user", content: msg });
-            }
-
-            input.value = "";
-            selectedImages = [];
-            renderPreviews();
-
-            if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
-                const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
-                appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
-                conversationHistory.push({ role: "assistant", content: oliverLine });
-                speakAssistantReply("Oliver", oliverLine);
-
-                currentAssistant = "Chibs";
-                transferPending = false;
-                targetAssistant = "";
-                updateActiveAgentUI("Chibs");
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to Chibs with your conversation history...</div>";
-                conversationHistory[0] = { role: "system", content: getSystemPrompt("Chibs") };
-
-                await runChibsImageGeneration(msg);
-                return;
-            }
-
-            if (currentAssistant === "Chibs" && msg && wantsImageCreation(msg)) {
-                await runChibsImageGeneration(msg);
-                return;
-            }
-
-            if (transferPending) {
-                currentAssistant = targetAssistant;
-                transferPending = false;
-                updateActiveAgentUI(currentAssistant);
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to " + escapeHtml(currentAssistant) + "...</div>";
-                conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
-                conversationHistory.push({
-                    role: "system",
-                    content: "You are now " + currentAssistant + ". The user was just transferred to you after adding more details. Read the past conversation and why they were transferred, introduce yourself briefly as " + currentAssistant + " without saying 'you're being transferred', and follow up directly on their request."
-                });
-            }
-
-            try {
-                const response = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ messages: conversationHistory })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok || !data.choices || !data.choices[0]) {
-                    const errMsg = data.error?.message || data.error || "No response from AI.";
-                    chatBox.innerHTML += "<div class='msg-block system-msg-block'>System error: " + escapeHtml(errMsg) + " 🐾</div>";
-                    return;
-                }
-
-                const botReply = data.choices[0].message.content;
-                const sources = extractSources(data, currentAssistant);
-                appendBotMessage(currentAssistant, formatReply(botReply), sources);
-                conversationHistory.push({ role: "assistant", content: botReply });
-                speakAssistantReply(currentAssistant, botReply);
-
-                if (botReply.toLowerCase().includes("out of my expertise")) {
-                    transferPending = true;
-                    targetAssistant = currentAssistant === "Oliver" ? "Chibs" : "Oliver";
-                }
-            } catch (error) {
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Connection error! 🐾</div>";
-            }
-
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
-    </script>
-</body>
-</html>
