@@ -8,44 +8,79 @@
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #f0fdf4 100%);
-            --card-bg: rgba(255, 255, 255, 0.92);
-            --border-subtle: #dbeafe;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --send-green: #16a34a;
-            --send-green-hover: #15803d;
-            --accent-purple: #7c3aed;
-            --text-main: #0f172a;
-            --text-muted: #475569;
+            --bg-void: #040712;
+            --hud-glass: rgba(10, 17, 36, 0.84);
+            --hud-panel: rgba(15, 25, 52, 0.88);
+            --neon-cyan: #00f5d4;
+            --neon-blue: #38bdf8;
+            --neon-violet: #a855f7;
+            --neon-pink: #f43f5e;
+            --send-green: #10b981;
+            --send-green-bright: #34d399;
+            --text-bright: #f8fafc;
+            --text-dim: #94a3b8;
+            --border-glow: rgba(0, 245, 212, 0.35);
         }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: var(--bg-gradient);
-            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(circle at 18% 20%, rgba(0, 245, 212, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 82% 78%, rgba(168, 85, 247, 0.18) 0%, transparent 45%),
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: var(--text-bright);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 18px;
+            padding: 16px;
+            overflow-x: hidden;
         }
 
         #main-container {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
+            background: var(--hud-glass);
+            backdrop-filter: blur(18px);
             padding: 24px;
-            border-radius: 24px;
-            border: 1px solid var(--border-subtle);
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
-            width: min(1100px, 95vw);
-            height: min(760px, 88vh);
+            border-radius: 22px;
+            border: 1px solid var(--border-glow);
+            box-shadow:
+                0 0 40px rgba(0, 245, 212, 0.14),
+                0 25px 70px rgba(0, 0, 0, 0.75),
+                inset 0 0 24px rgba(56, 189, 248, 0.08);
+            width: min(1120px, 95vw);
+            height: min(780px, 90vh);
             display: flex;
-            gap: 22px;
+            gap: 20px;
             position: relative;
+        }
+
+        #main-container::before,
+        #main-container::after {
+            content: "";
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+        }
+        #main-container::before {
+            top: 10px;
+            left: 10px;
+            border-top: 2px solid var(--neon-cyan);
+            border-left: 2px solid var(--neon-cyan);
+            border-top-left-radius: 8px;
+        }
+        #main-container::after {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 2px solid var(--neon-violet);
+            border-right: 2px solid var(--neon-violet);
+            border-bottom-right-radius: 8px;
         }
 
         .panel {
@@ -55,110 +90,150 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 20px;
+            padding: 26px;
             border-radius: 18px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: var(--hud-panel);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45);
         }
 
-        .brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #eff6ff;
-            color: var(--primary);
-            border: 1px solid #bfdbfe;
+        .telemetry-tag {
+            font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+            font-size: 0.78em;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            background: rgba(0, 245, 212, 0.08);
+            border: 1px solid rgba(0, 245, 212, 0.35);
             padding: 6px 14px;
             border-radius: 999px;
-            font-size: 0.85em;
-            font-weight: 700;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
+            box-shadow: 0 0 14px rgba(0, 245, 212, 0.2);
         }
 
         h1 {
-            margin: 0 0 8px 0;
-            font-size: 1.9em;
+            margin: 0 0 10px 0;
+            font-size: 2.1em;
             font-weight: 800;
-            letter-spacing: -0.02em;
-            background: linear-gradient(90deg, #2563eb, #7c3aed, #db2777);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #00f5d4, #38bdf8, #c084fc);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .subtitle {
-            color: var(--text-muted);
-            font-size: 0.95em;
-            margin: 0 0 18px 0;
-            max-width: 360px;
+            color: var(--text-dim);
+            font-size: 0.96em;
+            margin: 0 0 20px 0;
+            max-width: 390px;
+            line-height: 1.5;
         }
 
         h3 {
-            margin: 0 0 14px 0;
-            font-size: 1.25em;
-            color: var(--text-main);
+            margin: 0 0 10px 0;
+            font-size: 1.4em;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-bright);
         }
 
         button {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            color: white;
-            border: none;
-            padding: 11px 18px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.28));
+            color: var(--text-bright);
+            border: 1px solid rgba(0, 245, 212, 0.5);
+            padding: 12px 20px;
             border-radius: 12px;
             cursor: pointer;
-            margin: 5px 0;
+            margin: 6px 0;
             font-weight: 700;
             font-size: 0.95em;
-            transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+            letter-spacing: 0.03em;
+            transition: all 0.18s ease;
+            box-shadow: 0 0 16px rgba(0, 245, 212, 0.18);
         }
 
         button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+            transform: translateY(-2px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 24px rgba(0, 245, 212, 0.42);
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.3), rgba(168, 85, 247, 0.36));
+        }
+
+        .assistant-grid {
+            display: flex;
+            gap: 14px;
+            width: 100%;
+            max-width: 520px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         .assistant-choice-btn {
-            width: 100%;
-            max-width: 290px;
-            padding: 14px 18px;
+            flex: 1;
+            min-width: 210px;
+            padding: 18px 16px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
+            gap: 6px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.45);
         }
 
         .assistant-choice-btn.chibs-btn {
-            background: linear-gradient(135deg, #8b5cf6, #ec4899);
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.24);
+            border-color: rgba(192, 132, 252, 0.55);
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
+        }
+
+        .assistant-choice-btn.chibs-btn:hover {
+            border-color: #e879f9;
+            box-shadow: 0 0 26px rgba(232, 121, 249, 0.42);
+        }
+
+        .agent-role {
+            font-family: ui-monospace, 'Consolas', monospace;
+            font-size: 0.76em;
+            color: var(--neon-cyan);
+            letter-spacing: 0.08em;
+        }
+
+        .chibs-btn .agent-role {
+            color: #e879f9;
         }
 
         .upload-btn {
-            background: #f1f5f9 !important;
-            color: var(--text-main) !important;
-            border: 1px dashed #94a3b8 !important;
+            background: rgba(30, 41, 59, 0.85) !important;
+            color: var(--neon-blue) !important;
+            border: 1px dashed rgba(56, 189, 248, 0.55) !important;
             box-shadow: none !important;
         }
 
         .upload-btn:hover {
-            background: #e2e8f0 !important;
-            box-shadow: none !important;
+            background: rgba(56, 189, 248, 0.14) !important;
+            border-color: var(--neon-cyan) !important;
         }
 
         .send-btn {
-            background: linear-gradient(135deg, #22c55e, var(--send-green)) !important;
-            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28) !important;
+            background: linear-gradient(135deg, #059669, var(--send-green)) !important;
+            border: 1px solid var(--send-green-bright) !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.35) !important;
         }
 
         .send-btn:hover {
-            background: linear-gradient(135deg, #16a34a, var(--send-green-hover)) !important;
+            background: linear-gradient(135deg, #10b981, #34d399) !important;
+            box-shadow: 0 0 26px rgba(52, 211, 153, 0.55) !important;
         }
 
         .sources-btn {
-            background: #f3e8ff;
-            color: var(--accent-purple);
-            border: 1px solid #d8b4fe;
+            background: rgba(168, 85, 247, 0.18);
+            color: #e9d5ff;
+            border: 1px solid rgba(192, 132, 252, 0.5);
             padding: 3px 10px;
-            font-size: 0.76em;
+            font-size: 0.75em;
+            font-family: ui-monospace, 'Consolas', monospace;
             border-radius: 999px;
             margin: 4px 0 0 8px;
             vertical-align: middle;
@@ -167,24 +242,24 @@
         }
 
         .sources-btn:hover {
-            background: #e9d5ff;
-            box-shadow: none;
+            background: rgba(168, 85, 247, 0.35);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
         }
 
         .switch-btn {
-            background: #ffffff;
-            color: var(--text-main);
-            border: 1px solid #cbd5e1;
+            background: rgba(30, 41, 59, 0.85);
+            color: var(--text-bright);
+            border: 1px solid rgba(148, 163, 184, 0.35);
             padding: 6px 12px;
-            font-size: 0.82em;
+            font-size: 0.8em;
             border-radius: 10px;
             margin: 0;
             box-shadow: none;
         }
 
         .switch-btn:hover {
-            background: #f1f5f9;
-            box-shadow: none;
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
         }
 
         .chat-panel {
@@ -200,9 +275,9 @@
             align-items: center;
             padding: 12px 16px;
             margin-bottom: 12px;
-            border-radius: 16px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(0, 245, 212, 0.25);
         }
 
         .active-agent-badge {
@@ -210,65 +285,85 @@
             align-items: center;
             gap: 10px;
             font-weight: 700;
-            font-size: 1em;
+            font-size: 0.98em;
+            letter-spacing: 0.02em;
         }
 
         .status-dot {
             width: 10px;
             height: 10px;
             border-radius: 50%;
-            background: #22c55e;
-            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(1.2); }
         }
 
         input[type="text"] {
             padding: 13px 16px;
-            border-radius: 14px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: var(--text-main);
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(9, 14, 29, 0.92);
+            color: var(--text-bright);
             width: 100%;
             font-size: 0.98em;
             outline: none;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
+        input[type="text"]::placeholder {
+            color: #64748b;
+        }
+
         input[type="text"]:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 16px rgba(0, 245, 212, 0.22);
         }
 
         #chatHistory {
             flex-grow: 1;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 18px;
+            background: rgba(7, 12, 26, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 16px;
+            padding: 16px;
             overflow-y: auto;
             text-align: left;
-            font-size: 0.98em;
-            line-height: 1.5;
+            font-size: 0.97em;
+            line-height: 1.55;
         }
 
         .msg-block {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.22);
             border-radius: 14px;
-            padding: 12px 14px;
+            padding: 12px 15px;
             margin-bottom: 12px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+        }
+
+        .msg-block strong {
+            color: var(--neon-cyan);
         }
 
         .user-msg-block {
-            background: #eff6ff;
-            border-color: #bfdbfe;
+            background: rgba(30, 41, 59, 0.88);
+            border-color: rgba(168, 85, 247, 0.38);
+        }
+
+        .user-msg-block strong {
+            color: #e879f9;
         }
 
         .system-msg-block {
-            background: #fefce8;
-            border-color: #fde68a;
-            color: #713f12;
-            font-size: 0.9em;
+            background: rgba(0, 245, 212, 0.08);
+            border-color: rgba(0, 245, 212, 0.35);
+            color: #a5f3fc;
+            font-family: ui-monospace, 'Consolas', monospace;
+            font-size: 0.86em;
         }
 
         .ai-bullet {
@@ -293,14 +388,14 @@
             height: 58px;
             object-fit: cover;
             border-radius: 10px;
-            border: 2px solid var(--primary);
+            border: 2px solid var(--neon-cyan);
         }
 
         .preview-item span {
             position: absolute;
             top: -6px;
             right: -6px;
-            background: #ef4444;
+            background: var(--neon-pink);
             color: white;
             border-radius: 50%;
             width: 18px;
@@ -317,7 +412,7 @@
             max-height: 150px;
             border-radius: 10px;
             margin: 6px 6px 0 0;
-            border: 2px solid #cbd5e1;
+            border: 1px solid rgba(56, 189, 248, 0.45);
         }
 
         .generated-img {
@@ -325,10 +420,10 @@
             max-height: 280px;
             border-radius: 14px;
             margin-top: 10px;
-            border: 2px solid #93c5fd;
+            border: 2px solid var(--neon-cyan);
             display: inline-block;
             vertical-align: bottom;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 0 24px rgba(0, 245, 212, 0.25);
         }
 
         .btn-row {
@@ -342,41 +437,44 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.5);
-            backdrop-filter: blur(4px);
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(6px);
             justify-content: center;
             align-items: center;
             z-index: 1000;
         }
 
         #sourcesModal {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
+            background: #0b1224;
+            border: 1px solid var(--neon-cyan);
+            border-radius: 18px;
             padding: 22px;
-            max-width: 450px;
+            max-width: 460px;
             width: 92%;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 0 36px rgba(0, 245, 212, 0.24);
             text-align: left;
+            color: var(--text-bright);
         }
 
         #sourcesModalHeader {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
 
         #sourcesModalHeader h4 {
             margin: 0;
-            color: var(--accent-purple);
+            color: var(--neon-cyan);
             font-size: 1.15em;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
         }
 
         #closeSourcesBtn {
-            background: #f1f5f9;
-            color: var(--text-main);
-            border: 1px solid #cbd5e1;
+            background: rgba(244, 63, 94, 0.2);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.5);
             border-radius: 10px;
             padding: 4px 10px;
             cursor: pointer;
@@ -386,33 +484,37 @@
         }
 
         #closeSourcesBtn:hover {
-            background: #e2e8f0;
+            background: rgba(244, 63, 94, 0.35);
             box-shadow: none;
         }
 
         #sourcesDisclaimer {
             font-weight: 600;
-            color: var(--text-main);
-            background: #f8fafc;
-            border-left: 4px solid var(--accent-purple);
+            color: var(--text-bright);
+            background: rgba(0, 245, 212, 0.08);
+            border-left: 3px solid var(--neon-cyan);
             padding: 10px 12px;
             border-radius: 8px;
             margin: 0 0 12px 0;
-            font-size: 0.94em;
+            font-size: 0.93em;
         }
 
         #sourcesList {
             margin: 0;
             padding-left: 18px;
-            color: var(--text-muted);
+            color: var(--text-dim);
             font-size: 0.92em;
+        }
+
+        #sourcesList a {
+            color: var(--neon-blue);
         }
 
         @media (max-width: 780px) {
             #main-container {
                 flex-direction: column;
                 height: auto;
-                min-height: 88vh;
+                min-height: 90vh;
             }
         }
     </style>
@@ -421,19 +523,27 @@
 
     <div id="main-container">
         <div class="panel" id="security-panel">
-            <div class="brand-pill">✨ Five Acres Computer Support</div>
-            <h1>Welcome to Support 🐱💻</h1>
-            <p class="subtitle">Quick check first so Oliver and Chibs know you're human!</p>
+            <div class="telemetry-tag">SYS.ONLINE // FIVE ACRES AI NETWORK</div>
+            <h1>Five Acres Support 🐱⚡</h1>
+            <p class="subtitle">Verify human signature to initialize neural link with Oliver &amp; Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
-            <button onclick="checkCaptcha()">Enter Support 🚀</button>
+            <button onclick="checkCaptcha()">Initialize Link 🚀</button>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
-            <div class="brand-pill">🤖 Specialist Handoff Ready</div>
-            <h3>Pick your assistant</h3>
-            <p class="subtitle">Oliver handles electronics &amp; tech; Chibs handles everyday chat &amp; image creation.</p>
-            <button class="assistant-choice-btn" onclick="selectAssistant('Oliver')">Oliver (Electronics) 💻</button>
-            <button class="assistant-choice-btn chibs-btn" onclick="selectAssistant('Chibs')">Chibs (Everyday &amp; Art) 🎨</button>
+            <div class="telemetry-tag">SELECT AI SPECIALIST</div>
+            <h3>Choose Your Terminal</h3>
+            <p class="subtitle">Seamless cross-agent handoff enabled with full memory transfer.</p>
+            <div class="assistant-grid">
+                <button class="assistant-choice-btn" onclick="selectAssistant('Oliver')">
+                    <span>Oliver 💻</span>
+                    <span class="agent-role">HARDWARE &amp; DIAGNOSTICS</span>
+                </button>
+                <button class="assistant-choice-btn chibs-btn" onclick="selectAssistant('Chibs')">
+                    <span>Chibs 🎨</span>
+                    <span class="agent-role">EVERYDAY AI &amp; IMAGE GEN</span>
+                </button>
+            </div>
         </div>
 
         <div class="chat-panel" id="chat-panel" style="display: none;">
@@ -442,11 +552,11 @@
                     <span class="status-dot"></span>
                     <span id="activeAgentLabel">Assistant</span>
                 </div>
-                <button type="button" class="switch-btn" onclick="backToAssistantPicker()">Switch Assistant ⇄</button>
+                <button type="button" class="switch-btn" onclick="backToAssistantPicker()">Switch Terminal ⇄</button>
             </div>
             <div id="chatHistory"></div>
             <div style="margin-top: 10px;">
-                <input type="text" id="userMessage" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
+                <input type="text" id="userMessage" placeholder="Transmit message to assistant..." onkeydown="if(event.key==='Enter') sendMessage()">
                 <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
                 <div id="imagePreview"></div>
                 <div class="btn-row">
@@ -502,7 +612,7 @@
         function updateActiveAgentUI(name) {
             const label = document.getElementById("activeAgentLabel");
             if (label) {
-                label.textContent = name === "Oliver" ? "Oliver • Electronics Support 💻" : "Chibs • Everyday & Image Studio 🎨";
+                label.textContent = name === "Oliver" ? "OLIVER // ELECTRONICS DIAGNOSTICS 💻" : "CHIBS // EVERYDAY AI & IMAGE STUDIO 🎨";
             }
         }
 
@@ -624,7 +734,7 @@
             const chatBox = document.getElementById("chatHistory");
             const statusId = "chibs-img-status-" + Date.now();
 
-            chatBox.innerHTML += `<div class='msg-block system-msg-block' id='${statusId}'>Chibs is trying to create an image of "${escapeHtml(cleanPrompt)}"... 🎨</div>`;
+            chatBox.innerHTML += `<div class='msg-block system-msg-block' id='${statusId}'>[RENDERING] Chibs is synthesizing "${escapeHtml(cleanPrompt)}"... 🎨</div>`;
             chatBox.scrollTop = chatBox.scrollHeight;
 
             const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
@@ -823,16 +933,16 @@
                 drawCarOnCanvas(ctx);
             } else {
                 const grad = ctx.createLinearGradient(0, 0, 512, 512);
-                grad.addColorStop(0, "#e1f5fe");
-                grad.addColorStop(1, "#fff9c4");
+                grad.addColorStop(0, "#0f172a");
+                grad.addColorStop(1, "#1e1b4b");
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 512, 512);
 
-                ctx.fillStyle = "#03a9f4";
+                ctx.fillStyle = "#00f5d4";
                 ctx.font = "bold 26px sans-serif";
-                ctx.fillText("Chibs Image Studio 🎨", 32, 60);
+                ctx.fillText("CHIBS STUDIO // RENDER 🎨", 32, 60);
 
-                ctx.fillStyle = "#222";
+                ctx.fillStyle = "#f8fafc";
                 ctx.font = "22px sans-serif";
                 const words = promptText.split(/\s+/);
                 let line = "";
@@ -850,9 +960,9 @@
                 if (line) ctx.fillText(line, 32, y);
             }
 
-            ctx.fillStyle = "#222";
-            ctx.font = "bold 18px sans-serif";
-            ctx.fillText(`Chibs Studio: ${promptText}`, 20, 488);
+            ctx.fillStyle = "#00f5d4";
+            ctx.font = "bold 16px monospace";
+            ctx.fillText(`CHIBS STUDIO: ${promptText}`, 20, 488);
 
             return canvas.toDataURL("image/png");
         }
@@ -988,7 +1098,7 @@
                 transferPending = false;
                 targetAssistant = "";
                 updateActiveAgentUI("Chibs");
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to Chibs with your conversation history...</div>";
+                chatBox.innerHTML += "<div class='msg-block system-msg-block'>[HANDOFF] Transferring session &amp; memory log to Chibs...</div>";
                 conversationHistory[0] = { role: "system", content: getSystemPrompt("Chibs") };
 
                 await runChibsImageGeneration(msg);
@@ -1004,7 +1114,7 @@
                 currentAssistant = targetAssistant;
                 transferPending = false;
                 updateActiveAgentUI(currentAssistant);
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to " + escapeHtml(currentAssistant) + "...</div>";
+                chatBox.innerHTML += "<div class='msg-block system-msg-block'>[HANDOFF] Transferring session &amp; memory log to " + escapeHtml(currentAssistant) + "...</div>";
                 conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
                 conversationHistory.push({
                     role: "system",
@@ -1023,7 +1133,7 @@
 
                 if (!response.ok || !data.choices || !data.choices[0]) {
                     const errMsg = data.error?.message || data.error || "No response from AI.";
-                    chatBox.innerHTML += "<div class='msg-block system-msg-block'>System error: " + escapeHtml(errMsg) + " 🐾</div>";
+                    chatBox.innerHTML += "<div class='msg-block system-msg-block'>[ERROR] " + escapeHtml(errMsg) + " 🐾</div>";
                     return;
                 }
 
@@ -1037,7 +1147,7 @@
                     targetAssistant = currentAssistant === "Oliver" ? "Chibs" : "Oliver";
                 }
             } catch (error) {
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Connection error! 🐾</div>";
+                chatBox.innerHTML += "<div class='msg-block system-msg-block'>[ERROR] Connection error! 🐾</div>";
             }
 
             chatBox.scrollTop = chatBox.scrollHeight;
