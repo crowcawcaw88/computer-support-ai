@@ -6,12 +6,20 @@
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         body { font-family: 'Comic Sans MS', cursive, sans-serif; background-color: #ffeb3b; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        #main-container { background: #e1f5fe; padding: 30px; border-radius: 25px; border: 5px solid #03a9f4; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 80vw; height: 75vh; display: flex; gap: 20px; }
+        #main-container { background: #e1f5fe; padding: 30px; border-radius: 25px; border: 5px solid #03a9f4; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 80vw; height: 80vh; display: flex; gap: 20px; }
         .panel { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
         .chat-panel { flex: 2; display: flex; flex-direction: column; }
-        button { background-color: #ff4081; color: white; border: none; padding: 15px; border-radius: 15px; cursor: pointer; margin: 10px 0; font-weight: bold; }
-        input { padding: 12px; border-radius: 10px; border: 2px solid #03a9f4; width: 100%; box-sizing: border-box; }
-        #chatHistory { flex-grow: 1; background: white; border: 2px solid #03a9f4; border-radius: 10px; padding: 15px; overflow-y: auto; text-align: left; font-size: 1.1em; }
+        button { background-color: #ff4081; color: white; border: none; padding: 12px 15px; border-radius: 15px; cursor: pointer; margin: 6px 0; font-weight: bold; }
+        .send-btn { background-color: #2e7d32; }
+        .send-btn:hover { background-color: #1b5e20; }
+        input[type="text"] { padding: 12px; border-radius: 10px; border: 2px solid #03a9f4; width: 100%; box-sizing: border-box; }
+        #chatHistory { flex-grow: 1; background: white; border: 2px solid #03a9f4; border-radius: 10px; padding: 15px; overflow-y: auto; text-align: left; font-size: 1.05em; }
+        #imagePreview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .preview-item { position: relative; display: inline-block; }
+        .preview-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid #03a9f4; }
+        .preview-item span { position: absolute; top: -6px; right: -6px; background: #f50057; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 12px; text-align: center; line-height: 18px; cursor: pointer; }
+        .chat-img { max-width: 120px; max-height: 120px; border-radius: 8px; margin: 4px 4px 0 0; border: 2px solid #03a9f4; }
+        .btn-row { display: flex; gap: 10px; margin-top: 6px; }
         h1 { color: #f50057; text-align: center; }
     </style>
 </head>
@@ -34,7 +42,12 @@
             <div id="chatHistory"></div>
             <div style="margin-top: 10px;">
                 <input type="text" id="userMessage" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
-                <button onclick="sendMessage()" style="width: 100%;">Send 💌</button>
+                <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
+                <div id="imagePreview"></div>
+                <div class="btn-row">
+                    <button type="button" onclick="document.getElementById('imageInput').click()" style="background-color: #03a9f4; flex: 1;">Submit Image (Max 5) 🖼️</button>
+                    <button type="button" class="send-btn" onclick="sendMessage()" style="flex: 2;">Send 💌</button>
+                </div>
             </div>
         </div>
     </div>
@@ -44,12 +57,13 @@
         let conversationHistory = [];
         let transferPending = false;
         let targetAssistant = "";
+        let selectedImages = [];
 
         function getSystemPrompt(name) {
             if (name === "Oliver") {
-                return "You are Oliver, an IT specialist. If the user asks about anything non-electronics related, reply with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Do not answer non-electronics questions yourself.";
+                return "You are Oliver, an IT specialist. Help users troubleshoot devices and analyze any images they upload. If the user asks about anything non-electronics related OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
             }
-            return "You are Chibs, an everyday AI companion. You help with weather, traffic, and general everyday topics, but you cannot help with electronics. If the user asks about electronics, reply with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Do not answer electronics questions yourself.";
+            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, and any images they upload, but you cannot help with electronics. If the user asks about electronics OR asks to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
         }
 
         function checkCaptcha() {
@@ -65,6 +79,9 @@
             currentAssistant = name;
             transferPending = false;
             targetAssistant = "";
+            selectedImages = [];
+            renderPreviews();
+
             document.getElementById("assistant-panel").style.display = "none";
             document.getElementById("chat-panel").style.display = "flex";
 
@@ -78,15 +95,89 @@
             conversationHistory.push({ role: "assistant", content: greeting });
         }
 
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 1024;
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = width;
+                        canvas.height = height;
+                        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL("image/jpeg", 0.8));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleImageSelect(event) {
+            const files = Array.from(event.target.files);
+            if (selectedImages.length + files.length > 5) {
+                alert("You can only submit up to 5 images at a time! 🖼️");
+            }
+            const allowed = files.slice(0, 5 - selectedImages.length);
+            for (const file of allowed) {
+                const dataUrl = await compressImage(file);
+                selectedImages.push(dataUrl);
+            }
+            event.target.value = "";
+            renderPreviews();
+        }
+
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            renderPreviews();
+        }
+
+        function renderPreviews() {
+            const container = document.getElementById("imagePreview");
+            container.innerHTML = selectedImages
+                .map((src, i) => `<div class="preview-item"><img src="${src}"><span onclick="removeImage(${i})">×</span></div>`)
+                .join("");
+        }
+
         async function sendMessage() {
             const input = document.getElementById("userMessage");
             const msg = input.value.trim();
-            if (!msg) return;
+            if (!msg && selectedImages.length === 0) return;
 
             const chatBox = document.getElementById("chatHistory");
-            chatBox.innerHTML += "<div><strong>You:</strong> " + msg + "</div>";
-            conversationHistory.push({ role: "user", content: msg });
+            const imagesToSend = [...selectedImages];
+
+            let userHtml = "<div><strong>You:</strong> " + (msg || "<em>(Sent images)</em>");
+            if (imagesToSend.length > 0) {
+                userHtml += "<br>" + imagesToSend.map((src) => `<img src="${src}" class="chat-img">`).join("");
+            }
+            userHtml += "</div>";
+            chatBox.innerHTML += userHtml;
+
+            if (imagesToSend.length > 0) {
+                const contentParts = [{ type: "text", text: msg || "Please look at these images." }];
+                imagesToSend.forEach((url) => {
+                    contentParts.push({ type: "image_url", image_url: { url } });
+                });
+                conversationHistory.push({ role: "user", content: contentParts });
+            } else {
+                conversationHistory.push({ role: "user", content: msg });
+            }
+
             input.value = "";
+            selectedImages = [];
+            renderPreviews();
 
             if (transferPending) {
                 currentAssistant = targetAssistant;
@@ -95,7 +186,7 @@
                 conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
                 conversationHistory.push({
                     role: "system",
-                    content: "The user was just transferred to you (" + currentAssistant + ") after providing extra details. Read the past conversation and why they were transferred, then greet them briefly and follow up directly on their request."
+                    content: "You are now " + currentAssistant + ". The user was just transferred to you after adding more details. Read the past conversation and why they were transferred, introduce yourself briefly as " + currentAssistant + " without saying 'you're being transferred', and follow up directly on their request."
                 });
             }
 
@@ -118,7 +209,7 @@
                 chatBox.innerHTML += "<div><strong>" + currentAssistant + ":</strong> " + botReply + "</div>";
                 conversationHistory.push({ role: "assistant", content: botReply });
 
-                if (botReply.toLowerCase().includes("transfer")) {
+                if (botReply.toLowerCase().includes("out of my expertise")) {
                     transferPending = true;
                     targetAssistant = currentAssistant === "Oliver" ? "Chibs" : "Oliver";
                 }
