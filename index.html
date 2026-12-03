@@ -7,80 +7,31 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
-        :root {
-            --bg-void: #040712;
-            --hud-glass: rgba(10, 17, 36, 0.84);
-            --hud-panel: rgba(15, 25, 52, 0.88);
-            --neon-cyan: #00f5d4;
-            --neon-blue: #38bdf8;
-            --neon-violet: #a855f7;
-            --neon-pink: #f43f5e;
-            --send-green: #10b981;
-            --send-green-bright: #34d399;
-            --text-bright: #f8fafc;
-            --text-dim: #94a3b8;
-            --border-glow: rgba(0, 245, 212, 0.35);
-        }
-
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-void);
-            background-image:
-                radial-gradient(circle at 18% 20%, rgba(0, 245, 212, 0.14) 0%, transparent 42%),
-                radial-gradient(circle at 82% 78%, rgba(168, 85, 247, 0.18) 0%, transparent 45%),
-                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-            color: var(--text-bright);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: radial-gradient(circle at top, #172554 0%, #060b19 70%);
+            color: #f8fafc;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
             padding: 16px;
-            overflow-x: hidden;
         }
 
         #main-container {
-            background: var(--hud-glass);
-            backdrop-filter: blur(18px);
+            background: rgba(12, 20, 42, 0.92);
             padding: 24px;
             border-radius: 22px;
-            border: 1px solid var(--border-glow);
-            box-shadow:
-                0 0 40px rgba(0, 245, 212, 0.14),
-                0 25px 70px rgba(0, 0, 0, 0.75),
-                inset 0 0 24px rgba(56, 189, 248, 0.08);
-            width: min(1120px, 95vw);
-            height: min(780px, 90vh);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+            width: min(1060px, 95vw);
+            height: min(760px, 88vh);
             display: flex;
             gap: 20px;
             position: relative;
-        }
-
-        #main-container::before,
-        #main-container::after {
-            content: "";
-            position: absolute;
-            width: 24px;
-            height: 24px;
-            pointer-events: none;
-        }
-        #main-container::before {
-            top: 10px;
-            left: 10px;
-            border-top: 2px solid var(--neon-cyan);
-            border-left: 2px solid var(--neon-cyan);
-            border-top-left-radius: 8px;
-        }
-        #main-container::after {
-            bottom: 10px;
-            right: 10px;
-            border-bottom: 2px solid var(--neon-violet);
-            border-right: 2px solid var(--neon-violet);
-            border-bottom-right-radius: 8px;
         }
 
         .panel {
@@ -90,176 +41,99 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 26px;
+            padding: 24px;
             border-radius: 18px;
-            background: var(--hud-panel);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45);
-        }
-
-        .telemetry-tag {
-            font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
-            font-size: 0.78em;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--neon-cyan);
-            background: rgba(0, 245, 212, 0.08);
-            border: 1px solid rgba(0, 245, 212, 0.35);
-            padding: 6px 14px;
-            border-radius: 999px;
-            margin-bottom: 14px;
-            box-shadow: 0 0 14px rgba(0, 245, 212, 0.2);
+            background: rgba(20, 32, 63, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
         }
 
         h1 {
-            margin: 0 0 10px 0;
-            font-size: 2.1em;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-            background: linear-gradient(90deg, #00f5d4, #38bdf8, #c084fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .subtitle {
-            color: var(--text-dim);
-            font-size: 0.96em;
-            margin: 0 0 20px 0;
-            max-width: 390px;
-            line-height: 1.5;
+            margin: 0 0 8px 0;
+            font-size: 2em;
+            color: #38bdf8;
         }
 
         h3 {
             margin: 0 0 10px 0;
             font-size: 1.4em;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-bright);
+            color: #f8fafc;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            margin: 0 0 18px 0;
+            max-width: 360px;
         }
 
         button {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.28));
-            color: var(--text-bright);
-            border: 1px solid rgba(0, 245, 212, 0.5);
-            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 18px;
             border-radius: 12px;
             cursor: pointer;
             margin: 6px 0;
             font-weight: 700;
             font-size: 0.95em;
-            letter-spacing: 0.03em;
-            transition: all 0.18s ease;
-            box-shadow: 0 0 16px rgba(0, 245, 212, 0.18);
+            transition: transform 0.12s ease, background 0.15s ease;
         }
 
         button:hover {
-            transform: translateY(-2px);
-            border-color: var(--neon-cyan);
-            box-shadow: 0 0 24px rgba(0, 245, 212, 0.42);
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.3), rgba(168, 85, 247, 0.36));
+            transform: translateY(-1px);
+            background: #3b82f6;
         }
 
-        .assistant-grid {
-            display: flex;
-            gap: 14px;
-            width: 100%;
-            max-width: 520px;
-            flex-wrap: wrap;
-            justify-content: center;
+        .chibs-btn {
+            background: #9333ea;
         }
 
-        .assistant-choice-btn {
-            flex: 1;
-            min-width: 210px;
-            padding: 18px 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            border-radius: 16px;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(56, 189, 248, 0.45);
-        }
-
-        .assistant-choice-btn.chibs-btn {
-            border-color: rgba(192, 132, 252, 0.55);
-            box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
-        }
-
-        .assistant-choice-btn.chibs-btn:hover {
-            border-color: #e879f9;
-            box-shadow: 0 0 26px rgba(232, 121, 249, 0.42);
-        }
-
-        .agent-role {
-            font-family: ui-monospace, 'Consolas', monospace;
-            font-size: 0.76em;
-            color: var(--neon-cyan);
-            letter-spacing: 0.08em;
-        }
-
-        .chibs-btn .agent-role {
-            color: #e879f9;
+        .chibs-btn:hover {
+            background: #a855f7;
         }
 
         .upload-btn {
-            background: rgba(30, 41, 59, 0.85) !important;
-            color: var(--neon-blue) !important;
-            border: 1px dashed rgba(56, 189, 248, 0.55) !important;
-            box-shadow: none !important;
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px dashed #64748b;
         }
 
         .upload-btn:hover {
-            background: rgba(56, 189, 248, 0.14) !important;
-            border-color: var(--neon-cyan) !important;
+            background: #334155;
         }
 
         .send-btn {
-            background: linear-gradient(135deg, #059669, var(--send-green)) !important;
-            border: 1px solid var(--send-green-bright) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 18px rgba(16, 185, 129, 0.35) !important;
+            background: #16a34a;
         }
 
         .send-btn:hover {
-            background: linear-gradient(135deg, #10b981, #34d399) !important;
-            box-shadow: 0 0 26px rgba(52, 211, 153, 0.55) !important;
+            background: #22c55e;
         }
 
         .sources-btn {
-            background: rgba(168, 85, 247, 0.18);
-            color: #e9d5ff;
-            border: 1px solid rgba(192, 132, 252, 0.5);
+            background: #6d28d9;
             padding: 3px 10px;
-            font-size: 0.75em;
-            font-family: ui-monospace, 'Consolas', monospace;
+            font-size: 0.78em;
             border-radius: 999px;
             margin: 4px 0 0 8px;
             vertical-align: middle;
             display: inline-block;
-            box-shadow: none;
         }
 
         .sources-btn:hover {
-            background: rgba(168, 85, 247, 0.35);
-            box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+            background: #7c3aed;
         }
 
         .switch-btn {
-            background: rgba(30, 41, 59, 0.85);
-            color: var(--text-bright);
-            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
             padding: 6px 12px;
-            font-size: 0.8em;
-            border-radius: 10px;
+            font-size: 0.82em;
             margin: 0;
-            box-shadow: none;
         }
 
         .switch-btn:hover {
-            border-color: var(--neon-cyan);
-            color: var(--neon-cyan);
+            background: #334155;
         }
 
         .chat-panel {
@@ -273,97 +147,80 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 16px;
-            margin-bottom: 12px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
             border-radius: 14px;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(0, 245, 212, 0.25);
-        }
-
-        .active-agent-badge {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            background: rgba(20, 32, 63, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.2);
             font-weight: 700;
-            font-size: 0.98em;
-            letter-spacing: 0.02em;
         }
 
-        .status-dot {
-            width: 10px;
-            height: 10px;
+        .chat-header span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
-            background: var(--neon-cyan);
-            box-shadow: 0 0 10px var(--neon-cyan);
-            animation: pulseGlow 2s infinite;
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.55; transform: scale(1.2); }
+            background: #22c55e;
         }
 
         input[type="text"] {
-            padding: 13px 16px;
+            padding: 12px 14px;
             border-radius: 12px;
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            background: rgba(9, 14, 29, 0.92);
-            color: var(--text-bright);
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
             width: 100%;
             font-size: 0.98em;
             outline: none;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        input[type="text"]::placeholder {
-            color: #64748b;
         }
 
         input[type="text"]:focus {
-            border-color: var(--neon-cyan);
-            box-shadow: 0 0 16px rgba(0, 245, 212, 0.22);
+            border-color: #38bdf8;
         }
 
         #chatHistory {
             flex-grow: 1;
-            background: rgba(7, 12, 26, 0.85);
-            border: 1px solid rgba(56, 189, 248, 0.2);
+            background: #091021;
+            border: 1px solid rgba(148, 163, 184, 0.2);
             border-radius: 16px;
             padding: 16px;
             overflow-y: auto;
             text-align: left;
-            font-size: 0.97em;
-            line-height: 1.55;
+            font-size: 0.98em;
+            line-height: 1.5;
         }
 
         .msg-block {
-            background: rgba(15, 23, 42, 0.88);
-            border: 1px solid rgba(56, 189, 248, 0.22);
+            background: #131f3a;
+            border: 1px solid rgba(148, 163, 184, 0.18);
             border-radius: 14px;
-            padding: 12px 15px;
+            padding: 11px 14px;
             margin-bottom: 12px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
         }
 
         .msg-block strong {
-            color: var(--neon-cyan);
+            color: #38bdf8;
         }
 
         .user-msg-block {
-            background: rgba(30, 41, 59, 0.88);
-            border-color: rgba(168, 85, 247, 0.38);
+            background: #1e293b;
+            border-color: rgba(168, 85, 247, 0.35);
         }
 
         .user-msg-block strong {
-            color: #e879f9;
+            color: #d8b4fe;
         }
 
         .system-msg-block {
-            background: rgba(0, 245, 212, 0.08);
-            border-color: rgba(0, 245, 212, 0.35);
-            color: #a5f3fc;
-            font-family: ui-monospace, 'Consolas', monospace;
-            font-size: 0.86em;
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.3);
+            color: #bae6fd;
+            font-size: 0.9em;
         }
 
         .ai-bullet {
@@ -388,14 +245,14 @@
             height: 58px;
             object-fit: cover;
             border-radius: 10px;
-            border: 2px solid var(--neon-cyan);
+            border: 2px solid #38bdf8;
         }
 
         .preview-item span {
             position: absolute;
             top: -6px;
             right: -6px;
-            background: var(--neon-pink);
+            background: #ef4444;
             color: white;
             border-radius: 50%;
             width: 18px;
@@ -412,7 +269,7 @@
             max-height: 150px;
             border-radius: 10px;
             margin: 6px 6px 0 0;
-            border: 1px solid rgba(56, 189, 248, 0.45);
+            border: 1px solid #475569;
         }
 
         .generated-img {
@@ -420,10 +277,9 @@
             max-height: 280px;
             border-radius: 14px;
             margin-top: 10px;
-            border: 2px solid var(--neon-cyan);
+            border: 2px solid #38bdf8;
             display: inline-block;
             vertical-align: bottom;
-            box-shadow: 0 0 24px rgba(0, 245, 212, 0.25);
         }
 
         .btn-row {
@@ -437,84 +293,70 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(2, 6, 23, 0.72);
-            backdrop-filter: blur(6px);
+            background: rgba(0, 0, 0, 0.65);
             justify-content: center;
             align-items: center;
             z-index: 1000;
         }
 
         #sourcesModal {
-            background: #0b1224;
-            border: 1px solid var(--neon-cyan);
+            background: #131f3a;
+            border: 2px solid #38bdf8;
             border-radius: 18px;
-            padding: 22px;
-            max-width: 460px;
+            padding: 20px;
+            max-width: 440px;
             width: 92%;
-            box-shadow: 0 0 36px rgba(0, 245, 212, 0.24);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
             text-align: left;
-            color: var(--text-bright);
+            color: #f8fafc;
         }
 
         #sourcesModalHeader {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         #sourcesModalHeader h4 {
             margin: 0;
-            color: var(--neon-cyan);
-            font-size: 1.15em;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
+            color: #c4b5fd;
+            font-size: 1.1em;
         }
 
         #closeSourcesBtn {
-            background: rgba(244, 63, 94, 0.2);
-            color: #fda4af;
-            border: 1px solid rgba(244, 63, 94, 0.5);
+            background: #ef4444;
+            color: white;
+            border: none;
             border-radius: 10px;
             padding: 4px 10px;
             cursor: pointer;
-            font-weight: 700;
+            font-weight: bold;
             margin: 0;
-            box-shadow: none;
-        }
-
-        #closeSourcesBtn:hover {
-            background: rgba(244, 63, 94, 0.35);
-            box-shadow: none;
         }
 
         #sourcesDisclaimer {
-            font-weight: 600;
-            color: var(--text-bright);
-            background: rgba(0, 245, 212, 0.08);
-            border-left: 3px solid var(--neon-cyan);
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin: 0 0 12px 0;
-            font-size: 0.93em;
+            font-weight: bold;
+            color: #f8fafc;
+            margin: 0 0 10px 0;
         }
 
         #sourcesList {
             margin: 0;
             padding-left: 18px;
-            color: var(--text-dim);
-            font-size: 0.92em;
+            color: #cbd5e1;
+            font-size: 0.93em;
         }
 
         #sourcesList a {
-            color: var(--neon-blue);
+            color: #7dd3fc;
         }
 
-        @media (max-width: 780px) {
+        @media (max-width: 760px) {
             #main-container {
                 flex-direction: column;
                 height: auto;
-                min-height: 90vh;
+                min-height: 88vh;
             }
         }
     </style>
@@ -523,40 +365,27 @@
 
     <div id="main-container">
         <div class="panel" id="security-panel">
-            <div class="telemetry-tag">SYS.ONLINE // FIVE ACRES AI NETWORK</div>
             <h1>Five Acres Support 🐱⚡</h1>
-            <p class="subtitle">Verify human signature to initialize neural link with Oliver &amp; Chibs.</p>
+            <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
-            <button onclick="checkCaptcha()">Initialize Link 🚀</button>
+            <button onclick="checkCaptcha()">Enter Support 🚀</button>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
-            <div class="telemetry-tag">SELECT AI SPECIALIST</div>
-            <h3>Choose Your Terminal</h3>
-            <p class="subtitle">Seamless cross-agent handoff enabled with full memory transfer.</p>
-            <div class="assistant-grid">
-                <button class="assistant-choice-btn" onclick="selectAssistant('Oliver')">
-                    <span>Oliver 💻</span>
-                    <span class="agent-role">HARDWARE &amp; DIAGNOSTICS</span>
-                </button>
-                <button class="assistant-choice-btn chibs-btn" onclick="selectAssistant('Chibs')">
-                    <span>Chibs 🎨</span>
-                    <span class="agent-role">EVERYDAY AI &amp; IMAGE GEN</span>
-                </button>
-            </div>
+            <h3>Pick your assistant 🤖</h3>
+            <p class="subtitle">Oliver helps with electronics. Chibs helps with everyday stuff and images.</p>
+            <button onclick="selectAssistant('Oliver')">Oliver (Electronics) 💻</button>
+            <button class="chibs-btn" onclick="selectAssistant('Chibs')">Chibs (Other &amp; Images) 🎨</button>
         </div>
 
         <div class="chat-panel" id="chat-panel" style="display: none;">
             <div class="chat-header">
-                <div class="active-agent-badge">
-                    <span class="status-dot"></span>
-                    <span id="activeAgentLabel">Assistant</span>
-                </div>
-                <button type="button" class="switch-btn" onclick="backToAssistantPicker()">Switch Terminal ⇄</button>
+                <span><span class="dot"></span><span id="activeAgentLabel">Assistant</span></span>
+                <button type="button" class="switch-btn" onclick="backToAssistantPicker()">Switch Assistant ⇄</button>
             </div>
             <div id="chatHistory"></div>
             <div style="margin-top: 10px;">
-                <input type="text" id="userMessage" placeholder="Transmit message to assistant..." onkeydown="if(event.key==='Enter') sendMessage()">
+                <input type="text" id="userMessage" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
                 <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
                 <div id="imagePreview"></div>
                 <div class="btn-row">
@@ -612,7 +441,7 @@
         function updateActiveAgentUI(name) {
             const label = document.getElementById("activeAgentLabel");
             if (label) {
-                label.textContent = name === "Oliver" ? "OLIVER // ELECTRONICS DIAGNOSTICS 💻" : "CHIBS // EVERYDAY AI & IMAGE STUDIO 🎨";
+                label.textContent = name === "Oliver" ? "Oliver (Electronics) 💻" : "Chibs (Everyday & Images) 🎨";
             }
         }
 
@@ -734,7 +563,7 @@
             const chatBox = document.getElementById("chatHistory");
             const statusId = "chibs-img-status-" + Date.now();
 
-            chatBox.innerHTML += `<div class='msg-block system-msg-block' id='${statusId}'>[RENDERING] Chibs is synthesizing "${escapeHtml(cleanPrompt)}"... 🎨</div>`;
+            chatBox.innerHTML += `<div class='msg-block system-msg-block' id='${statusId}'>Chibs is trying to create an image of "${escapeHtml(cleanPrompt)}"... 🎨</div>`;
             chatBox.scrollTop = chatBox.scrollHeight;
 
             const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
@@ -893,265 +722,4 @@
             ctx.strokeStyle = "#212121";
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.roundRect(145, 225, 210, 85, 24);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#bbdefb";
-            ctx.fillRect(165, 240, 75, 52);
-            ctx.fillRect(255, 240, 75, 52);
-
-            ctx.fillStyle = "#e53935";
-            ctx.beginPath();
-            ctx.roundRect(85, 285, 340, 75, 22);
-            ctx.fill();
-            ctx.stroke();
-
-            for (const wx of [155, 355]) {
-                ctx.fillStyle = "#263238";
-                ctx.beginPath();
-                ctx.arc(wx, 362, 38, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = "#cfd8dc";
-                ctx.beginPath();
-                ctx.arc(wx, 362, 16, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        function buildFallbackCanvasImage(promptText) {
-            const canvas = document.createElement("canvas");
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext("2d");
-
-            if (/\bcow\b|\bbull\b|\bcalf\b|\bcattle\b/i.test(promptText)) {
-                drawCowOnCanvas(ctx);
-            } else if (/\bcar\b|\btruck\b|\bsuv\b|\bvehicle\b/i.test(promptText)) {
-                drawCarOnCanvas(ctx);
-            } else {
-                const grad = ctx.createLinearGradient(0, 0, 512, 512);
-                grad.addColorStop(0, "#0f172a");
-                grad.addColorStop(1, "#1e1b4b");
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, 512, 512);
-
-                ctx.fillStyle = "#00f5d4";
-                ctx.font = "bold 26px sans-serif";
-                ctx.fillText("CHIBS STUDIO // RENDER 🎨", 32, 60);
-
-                ctx.fillStyle = "#f8fafc";
-                ctx.font = "22px sans-serif";
-                const words = promptText.split(/\s+/);
-                let line = "";
-                let y = 130;
-                for (const w of words) {
-                    const test = line ? `${line} ${w}` : w;
-                    if (ctx.measureText(test).width > 440) {
-                        ctx.fillText(line, 32, y);
-                        line = w;
-                        y += 34;
-                    } else {
-                        line = test;
-                    }
-                }
-                if (line) ctx.fillText(line, 32, y);
-            }
-
-            ctx.fillStyle = "#00f5d4";
-            ctx.font = "bold 16px monospace";
-            ctx.fillText(`CHIBS STUDIO: ${promptText}`, 20, 488);
-
-            return canvas.toDataURL("image/png");
-        }
-
-        function getSystemPrompt(name) {
-            if (name === "Oliver") {
-                return "You are Oliver, an IT specialist. Help users troubleshoot devices and analyze any images they upload. If the user asks about anything non-electronics related OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
-            }
-            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, create brand-new images from text prompts when asked, and analyze/describe uploaded images. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Do not help with electronics; if asked about electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
-        }
-
-        function checkCaptcha() {
-            if (!grecaptcha.getResponse()) {
-                alert("Please complete the puzzle! 🐾");
-                return;
-            }
-            document.getElementById("security-panel").style.display = "none";
-            document.getElementById("assistant-panel").style.display = "flex";
-        }
-
-        function selectAssistant(name) {
-            currentAssistant = name;
-            transferPending = false;
-            targetAssistant = "";
-            selectedImages = [];
-            renderPreviews();
-            updateActiveAgentUI(name);
-
-            document.getElementById("assistant-panel").style.display = "none";
-            document.getElementById("chat-panel").style.display = "flex";
-
-            conversationHistory = [{ role: "system", content: getSystemPrompt(name) }];
-
-            const greeting = name === "Oliver"
-                ? "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc., or ask me to create images! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
-
-            document.getElementById("chatHistory").innerHTML = "";
-            appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres Computer Support` }]);
-            conversationHistory.push({ role: "assistant", content: greeting });
-        }
-
-        function compressImage(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const maxDim = 1024;
-                        let { width, height } = img;
-                        if (width > maxDim || height > maxDim) {
-                            if (width > height) {
-                                height = Math.round((height * maxDim) / width);
-                                width = maxDim;
-                            } else {
-                                width = Math.round((width * maxDim) / height);
-                                height = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement("canvas");
-                        canvas.width = width;
-                        canvas.height = height;
-                        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL("image/jpeg", 0.8));
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleImageSelect(event) {
-            const files = Array.from(event.target.files);
-            if (selectedImages.length + files.length > MAX_IMAGES) {
-                alert(`You can only submit up to ${MAX_IMAGES} images at a time! 🖼️`);
-            }
-            const allowed = files.slice(0, MAX_IMAGES - selectedImages.length);
-            for (const file of allowed) {
-                const dataUrl = await compressImage(file);
-                selectedImages.push(dataUrl);
-            }
-            event.target.value = "";
-            renderPreviews();
-        }
-
-        function removeImage(index) {
-            selectedImages.splice(index, 1);
-            renderPreviews();
-        }
-
-        function renderPreviews() {
-            const container = document.getElementById("imagePreview");
-            container.innerHTML = selectedImages
-                .map((src, i) => `<div class="preview-item"><img src="${src}"><span onclick="removeImage(${i})">×</span></div>`)
-                .join("");
-        }
-
-        async function sendMessage() {
-            const input = document.getElementById("userMessage");
-            const msg = input.value.trim();
-            if (!msg && selectedImages.length === 0) return;
-
-            const chatBox = document.getElementById("chatHistory");
-            const imagesToSend = [...selectedImages];
-
-            let userHtml = "<div class='msg-block user-msg-block'><strong>You:</strong> " + (msg ? escapeHtml(msg) : "<em>(Sent images)</em>");
-            if (imagesToSend.length > 0) {
-                userHtml += "<br>" + imagesToSend.map((src) => `<img src="${src}" class="chat-img">`).join("");
-            }
-            userHtml += "</div>";
-            chatBox.innerHTML += userHtml;
-
-            if (imagesToSend.length > 0) {
-                const contentParts = [{ type: "text", text: msg || "Please look at these images." }];
-                imagesToSend.forEach((url) => {
-                    contentParts.push({ type: "image_url", image_url: { url } });
-                });
-                conversationHistory.push({ role: "user", content: contentParts });
-            } else {
-                conversationHistory.push({ role: "user", content: msg });
-            }
-
-            input.value = "";
-            selectedImages = [];
-            renderPreviews();
-
-            if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
-                const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
-                appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
-                conversationHistory.push({ role: "assistant", content: oliverLine });
-
-                currentAssistant = "Chibs";
-                transferPending = false;
-                targetAssistant = "";
-                updateActiveAgentUI("Chibs");
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>[HANDOFF] Transferring session &amp; memory log to Chibs...</div>";
-                conversationHistory[0] = { role: "system", content: getSystemPrompt("Chibs") };
-
-                await runChibsImageGeneration(msg);
-                return;
-            }
-
-            if (currentAssistant === "Chibs" && msg && wantsImageCreation(msg)) {
-                await runChibsImageGeneration(msg);
-                return;
-            }
-
-            if (transferPending) {
-                currentAssistant = targetAssistant;
-                transferPending = false;
-                updateActiveAgentUI(currentAssistant);
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>[HANDOFF] Transferring session &amp; memory log to " + escapeHtml(currentAssistant) + "...</div>";
-                conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
-                conversationHistory.push({
-                    role: "system",
-                    content: "You are now " + currentAssistant + ". The user was just transferred to you after adding more details. Read the past conversation and why they were transferred, introduce yourself briefly as " + currentAssistant + " without saying 'you're being transferred', and follow up directly on their request."
-                });
-            }
-
-            try {
-                const response = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ messages: conversationHistory })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok || !data.choices || !data.choices[0]) {
-                    const errMsg = data.error?.message || data.error || "No response from AI.";
-                    chatBox.innerHTML += "<div class='msg-block system-msg-block'>[ERROR] " + escapeHtml(errMsg) + " 🐾</div>";
-                    return;
-                }
-
-                const botReply = data.choices[0].message.content;
-                const sources = extractSources(data, currentAssistant);
-                appendBotMessage(currentAssistant, formatReply(botReply), sources);
-                conversationHistory.push({ role: "assistant", content: botReply });
-
-                if (botReply.toLowerCase().includes("out of my expertise")) {
-                    transferPending = true;
-                    targetAssistant = currentAssistant === "Oliver" ? "Chibs" : "Oliver";
-                }
-            } catch (error) {
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>[ERROR] Connection error! 🐾</div>";
-            }
-
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
-    </script>
-</body>
-</html>
+            ctx
