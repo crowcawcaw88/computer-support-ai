@@ -13,7 +13,7 @@
         button { background-color: #ff4081; color: white; border: none; padding: 12px 15px; border-radius: 15px; cursor: pointer; margin: 6px 0; font-weight: bold; }
         .send-btn { background-color: #2e7d32; }
         .send-btn:hover { background-color: #1b5e20; }
-        .sources-btn { background-color: #673ab7; padding: 3px 9px; font-size: 0.78em; border-radius: 10px; margin: 0 0 0 8px; vertical-align: middle; }
+        .sources-btn { background-color: #673ab7; padding: 3px 9px; font-size: 0.78em; border-radius: 10px; margin: 4px 0 0 8px; vertical-align: middle; display: inline-block; }
         .sources-btn:hover { background-color: #512da8; }
         input[type="text"] { padding: 12px; border-radius: 10px; border: 2px solid #03a9f4; width: 100%; box-sizing: border-box; }
         #chatHistory { flex-grow: 1; background: white; border: 2px solid #03a9f4; border-radius: 10px; padding: 15px; overflow-y: auto; text-align: left; font-size: 1.05em; }
@@ -24,7 +24,7 @@
         .preview-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid #03a9f4; }
         .preview-item span { position: absolute; top: -6px; right: -6px; background: #f50057; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 12px; text-align: center; line-height: 18px; cursor: pointer; }
         .chat-img { max-width: 140px; max-height: 140px; border-radius: 8px; margin: 4px 4px 0 0; border: 2px solid #03a9f4; }
-        .generated-img { max-width: 260px; max-height: 260px; border-radius: 12px; margin-top: 8px; border: 3px solid #03a9f4; display: block; }
+        .generated-img { max-width: 260px; max-height: 260px; border-radius: 12px; margin-top: 8px; border: 3px solid #03a9f4; display: inline-block; vertical-align: bottom; }
         .btn-row { display: flex; gap: 10px; margin-top: 6px; }
         h1 { color: #f50057; text-align: center; }
 
@@ -175,15 +175,54 @@
 
         function extractImagePrompt(text) {
             return text
-                .replace(/^(please\s+)?(can you\s+)?(create|generate|make|draw|paint|design|render)\s+(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic)\s*(of|for|about)?\s*/i, "")
+                .replace(/^(please\s+)?(can you\s+)?(create|generate|make|draw|paint|design|render)\s+(me\s+)?(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic)\s*(of|for|about)?\s*/i, "")
                 .trim() || text.trim();
         }
 
-        async function runChibsImageGeneration(promptText, chatBox) {
+        function loadImageWithTimeout(url, timeoutMs = 12000) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                let done = false;
+
+                const timer = setTimeout(() => {
+                    if (!done) {
+                        done = true;
+                        img.src = "";
+                        reject(new Error("Image load timed out"));
+                    }
+                }, timeoutMs);
+
+                img.onload = () => {
+                    if (!done) {
+                        done = true;
+                        clearTimeout(timer);
+                        resolve(url);
+                    }
+                };
+
+                img.onerror = () => {
+                    if (!done) {
+                        done = true;
+                        clearTimeout(timer);
+                        reject(new Error("Image load failed"));
+                    }
+                };
+
+                img.src = url;
+            });
+        }
+
+        async function runChibsImageGeneration(promptText) {
             const cleanPrompt = extractImagePrompt(promptText);
+            const chatBox = document.getElementById("chatHistory");
+            const statusId = "chibs-img-status-" + Date.now();
+
+            chatBox.innerHTML += `<div class='msg-block' id='${statusId}'><em>Chibs is trying to create an image of "${escapeHtml(cleanPrompt)}"... 🎨</em></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
             const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
             let finalUrl = fallbackDataUrl;
-            let sourceNote = "Generated in-browser with Chibs's image studio";
+            let sourceNote = "Fallback canvas studio (external image host unavailable)";
 
             try {
                 const res = await fetch("/api/chat", {
@@ -192,21 +231,120 @@
                     body: JSON.stringify({ action: "generate-image", prompt: cleanPrompt })
                 });
                 const imgData = await res.json();
-                if (res.ok && imgData.imageUrl) {
-                    finalUrl = imgData.imageUrl;
-                    sourceNote = `Chibs image prompt: "${cleanPrompt}"`;
+
+                const candidates = [imgData?.imageUrl, imgData?.backupUrl].filter(Boolean);
+                for (const candidateUrl of candidates) {
+                    try {
+                        await loadImageWithTimeout(candidateUrl, 12000);
+                        finalUrl = candidateUrl;
+                        sourceNote = `Generated via ${new URL(candidateUrl).hostname} for "${cleanPrompt}"`;
+                        break;
+                    } catch (_) {
+                        // Try next candidate URL
+                    }
                 }
             } catch (_) {
-                // Uses fallback canvas image below if network image endpoint is unreachable
+                // Keep canvas fallback
             }
+
+            const statusEl = document.getElementById(statusId);
+            if (statusEl) statusEl.remove();
 
             const replyText = `Here is the image I created for "${cleanPrompt}"! 🎨🐾`;
             const htmlBody =
-                `${formatReply(replyText)}` +
+                `${formatReply(replyText)}<br>` +
                 `<img src="${escapeHtml(finalUrl)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img" onerror="this.onerror=null;this.src='${fallbackDataUrl}';">`;
 
             appendBotMessage("Chibs", htmlBody, [{ label: sourceNote }]);
             conversationHistory.push({ role: "assistant", content: replyText });
+        }
+
+        function drawCowOnCanvas(ctx) {
+            const sky = ctx.createLinearGradient(0, 0, 0, 320);
+            sky.addColorStop(0, "#81d4fa");
+            sky.addColorStop(1, "#e1f5fe");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, 512, 320);
+
+            ctx.fillStyle = "#81c784";
+            ctx.fillRect(0, 310, 512, 202);
+
+            ctx.fillStyle = "#ffe082";
+            ctx.strokeStyle = "#3e2723";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(195, 130);
+            ctx.lineTo(182, 92);
+            ctx.lineTo(215, 118);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(317, 130);
+            ctx.lineTo(330, 92);
+            ctx.lineTo(297, 118);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.ellipse(148, 165, 36, 18, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(364, 165, 36, 18, 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.roundRect(162, 115, 188, 225, 75);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#3e2723";
+            ctx.beginPath();
+            ctx.ellipse(205, 155, 28, 20, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(312, 195, 24, 18, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#212121";
+            ctx.beginPath();
+            ctx.arc(215, 198, 11, 0, Math.PI * 2);
+            ctx.arc(297, 198, 11, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(218, 194, 4, 0, Math.PI * 2);
+            ctx.arc(300, 194, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#f8bbd0";
+            ctx.strokeStyle = "#3e2723";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(182, 232, 148, 92, 42);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ad1457";
+            ctx.beginPath();
+            ctx.ellipse(226, 268, 10, 14, -0.15, 0, Math.PI * 2);
+            ctx.ellipse(286, 268, 10, 14, 0.15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#3e2723";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(256, 288, 24, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
         }
 
         function buildFallbackCanvasImage(promptText) {
@@ -215,32 +353,40 @@
             canvas.height = 512;
             const ctx = canvas.getContext("2d");
 
-            const grad = ctx.createLinearGradient(0, 0, 512, 512);
-            grad.addColorStop(0, "#e1f5fe");
-            grad.addColorStop(1, "#fff9c4");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 512, 512);
+            if (/\bcow\b|\bbull\b|\bcalf\b|\bcattle\b/i.test(promptText)) {
+                drawCowOnCanvas(ctx);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, "#e1f5fe");
+                grad.addColorStop(1, "#fff9c4");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 512);
 
-            ctx.fillStyle = "#03a9f4";
-            ctx.font = "bold 26px sans-serif";
-            ctx.fillText("Chibs Image Studio 🎨", 32, 60);
+                ctx.fillStyle = "#03a9f4";
+                ctx.font = "bold 26px sans-serif";
+                ctx.fillText("Chibs Image Studio 🎨", 32, 60);
+
+                ctx.fillStyle = "#222";
+                ctx.font = "22px sans-serif";
+                const words = promptText.split(/\s+/);
+                let line = "";
+                let y = 130;
+                for (const w of words) {
+                    const test = line ? `${line} ${w}` : w;
+                    if (ctx.measureText(test).width > 440) {
+                        ctx.fillText(line, 32, y);
+                        line = w;
+                        y += 34;
+                    } else {
+                        line = test;
+                    }
+                }
+                if (line) ctx.fillText(line, 32, y);
+            }
 
             ctx.fillStyle = "#222";
-            ctx.font = "22px sans-serif";
-            const words = promptText.split(/\s+/);
-            let line = "";
-            let y = 130;
-            for (const w of words) {
-                const test = line ? `${line} ${w}` : w;
-                if (ctx.measureText(test).width > 440) {
-                    ctx.fillText(line, 32, y);
-                    line = w;
-                    y += 34;
-                } else {
-                    line = test;
-                }
-            }
-            if (line) ctx.fillText(line, 32, y);
+            ctx.font = "bold 18px sans-serif";
+            ctx.fillText(`Chibs Studio: ${promptText}`, 20, 488);
 
             return canvas.toDataURL("image/png");
         }
@@ -366,7 +512,6 @@
             selectedImages = [];
             renderPreviews();
 
-            // Special flow: Oliver cannot make images -> exact message + transfer to Chibs with full info
             if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
                 const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
                 appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
@@ -378,13 +523,12 @@
                 chatBox.innerHTML += "<div class='msg-block'><em>System: Transferring you to Chibs with your conversation history...</em></div>";
                 conversationHistory[0] = { role: "system", content: getSystemPrompt("Chibs") };
 
-                await runChibsImageGeneration(msg, chatBox);
+                await runChibsImageGeneration(msg);
                 return;
             }
 
-            // If Chibs is already active and user asks to create an image
             if (currentAssistant === "Chibs" && msg && wantsImageCreation(msg)) {
-                await runChibsImageGeneration(msg, chatBox);
+                await runChibsImageGeneration(msg);
                 return;
             }
 
