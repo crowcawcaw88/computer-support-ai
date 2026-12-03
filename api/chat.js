@@ -8,7 +8,21 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Missing OPENROUTER_API_KEY in Vercel environment variables' });
   }
 
-  const { messages, message } = req.body || {};
+  const { messages, message, action, prompt } = req.body || {};
+
+  if (action === 'generate-image') {
+    const cleanPrompt = String(prompt || '').trim();
+    if (!cleanPrompt) {
+      return res.status(400).json({ error: 'No image prompt provided' });
+    }
+    const encoded = encodeURIComponent(cleanPrompt);
+    return res.status(200).json({
+      imageUrl: `https://image.pollinations.ai/prompt/${encoded}?nologo=true`,
+      backupUrl: `https://flux.pollinations.ai/prompt/${encoded}?nologo=true`,
+      prompt: cleanPrompt
+    });
+  }
+
   const chatMessages = Array.isArray(messages) && messages.length > 0
     ? messages
     : message
