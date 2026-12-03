@@ -27,8 +27,8 @@
             border-radius: 22px;
             border: 1px solid rgba(56, 189, 248, 0.35);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
-            width: min(1060px, 95vw);
-            height: min(760px, 88vh);
+            width: min(1080px, 95vw);
+            height: min(780px, 88vh);
             display: flex;
             gap: 20px;
             position: relative;
@@ -130,17 +130,30 @@
             background: #7c3aed;
         }
 
-        .switch-btn {
+        .mini-toggle-btn {
             background: #1e293b;
             color: #e2e8f0;
             border: 1px solid #475569;
-            padding: 6px 12px;
-            font-size: 0.82em;
+            padding: 6px 10px;
+            font-size: 0.78em;
+            border-radius: 10px;
             margin: 0;
         }
 
-        .switch-btn:hover {
+        .mini-toggle-btn:hover {
             background: #334155;
+        }
+
+        .mini-toggle-btn.active {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+        }
+
+        .mini-toggle-btn.muted {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: #f87171;
+            color: #fecaca;
         }
 
         .chat-panel {
@@ -154,6 +167,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             padding: 10px 14px;
             margin-bottom: 10px;
             border-radius: 14px;
@@ -162,10 +177,72 @@
             font-weight: 700;
         }
 
-        .chat-header span {
+        .agent-left {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+        }
+
+        .header-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Yellow Smiley Face */
+        #smileyFace {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 28%, #fef08a 0%, #facc15 65%, #eab308 100%);
+            border: 2px solid #ca8a04;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+            position: relative;
+            flex-shrink: 0;
+            transition: transform 0.12s ease;
+        }
+
+        #smileyFace.talking {
+            animation: smileyBounce 0.28s infinite alternate ease-in-out;
+            box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
+        }
+
+        @keyframes smileyBounce {
+            0% { transform: translateY(0px) rotate(-4deg) scale(1); }
+            50% { transform: translateY(-4px) rotate(0deg) scale(1.06); }
+            100% { transform: translateY(1px) rotate(4deg) scale(1.02); }
+        }
+
+        .smiley-eye {
+            width: 5px;
+            height: 7px;
+            background: #1e293b;
+            border-radius: 999px;
+            position: absolute;
+            top: 14px;
+        }
+
+        .smiley-eye.left { left: 13px; }
+        .smiley-eye.right { right: 13px; }
+
+        .smiley-mouth {
+            width: 20px;
+            height: 10px;
+            border-bottom: 3.5px solid #1e293b;
+            border-radius: 0 0 14px 14px;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.12s ease;
+        }
+
+        #smileyFace.talking .smiley-mouth {
+            height: 13px;
+            background: #7f1d1d;
+            border: 2px solid #1e293b;
+            border-radius: 4px 4px 14px 14px;
         }
 
         .dot {
@@ -200,6 +277,18 @@
             text-align: left;
             font-size: 0.98em;
             line-height: 1.5;
+        }
+
+        #liveCaptionBox {
+            display: none;
+            margin-top: 8px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            color: #fef08a;
+            font-size: 0.94em;
+            line-height: 1.4;
         }
 
         .msg-block {
@@ -375,7 +464,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn" onclick="openAssistantPicker()">Enter Support 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v3 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v4 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -387,10 +476,23 @@
 
         <div class="chat-panel" id="chat-panel" style="display: none;">
             <div class="chat-header">
-                <span><span class="dot"></span><span id="activeAgentLabel">Assistant</span></span>
-                <button type="button" class="switch-btn" onclick="backToAssistantPicker()">Switch Assistant ⇄</button>
+                <div class="agent-left">
+                    <div id="smileyFace" title="Assistant Face">
+                        <span class="smiley-eye left"></span>
+                        <span class="smiley-eye right"></span>
+                        <span class="smiley-mouth"></span>
+                    </div>
+                    <span><span class="dot"></span><span id="activeAgentLabel">Assistant</span></span>
+                </div>
+                <div class="header-controls">
+                    <button type="button" class="mini-toggle-btn" id="toggleFaceBtn" onclick="toggleFace()">Face: ON 😊 (Disable)</button>
+                    <button type="button" class="mini-toggle-btn" id="toggleAudioBtn" onclick="toggleAudio()">Audio: ON 🔊 (Disable)</button>
+                    <button type="button" class="mini-toggle-btn" id="toggleCaptionsBtn" onclick="toggleCaptions()">Captions: OFF 💬 (Enable)</button>
+                    <button type="button" class="mini-toggle-btn" onclick="backToAssistantPicker()">Switch ⇄</button>
+                </div>
             </div>
             <div id="chatHistory"></div>
+            <div id="liveCaptionBox"></div>
             <div style="margin-top: 10px;">
                 <input type="text" id="userMessage" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
                 <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
@@ -423,6 +525,11 @@
         let selectedImages = [];
         let replySourcesStore = [];
 
+        let faceEnabled = true;
+        let audioEnabled = true;
+        let captionsEnabled = false;
+        let talkAnimationTimer = null;
+
         function openAssistantPicker() {
             const statusEl = document.getElementById("entryStatus");
             const secPanel = document.getElementById("security-panel");
@@ -448,7 +555,115 @@
             if (btn) {
                 btn.addEventListener("click", openAssistantPicker);
             }
+            syncControlButtons();
         });
+
+        function syncControlButtons() {
+            const faceEl = document.getElementById("smileyFace");
+            const faceBtn = document.getElementById("toggleFaceBtn");
+            const audioBtn = document.getElementById("toggleAudioBtn");
+            const capBtn = document.getElementById("toggleCaptionsBtn");
+            const capBox = document.getElementById("liveCaptionBox");
+
+            if (faceEl) {
+                faceEl.style.display = faceEnabled ? "block" : "none";
+            }
+            if (faceBtn) {
+                faceBtn.textContent = faceEnabled ? "Face: ON 😊 (Disable)" : "Face: OFF 🙈 (Enable)";
+                faceBtn.className = faceEnabled ? "mini-toggle-btn active" : "mini-toggle-btn muted";
+            }
+            if (audioBtn) {
+                audioBtn.textContent = audioEnabled ? "Audio: ON 🔊 (Disable)" : "Audio: OFF 🔇 (Enable)";
+                audioBtn.className = audioEnabled ? "mini-toggle-btn active" : "mini-toggle-btn muted";
+            }
+            if (capBtn) {
+                capBtn.textContent = captionsEnabled ? "Captions: ON 💬 (Disable)" : "Captions: OFF 💬 (Enable)";
+                capBtn.className = captionsEnabled ? "mini-toggle-btn active" : "mini-toggle-btn";
+            }
+            if (capBox && !captionsEnabled) {
+                capBox.style.display = "none";
+                capBox.textContent = "";
+            }
+        }
+
+        function toggleFace() {
+            faceEnabled = !faceEnabled;
+            syncControlButtons();
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            if (!audioEnabled && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            syncControlButtons();
+        }
+
+        function toggleCaptions() {
+            captionsEnabled = !captionsEnabled;
+            syncControlButtons();
+        }
+
+        function setTalkingState(isTalking) {
+            const faceEl = document.getElementById("smileyFace");
+            if (!faceEl || !faceEnabled) {
+                if (faceEl) faceEl.classList.remove("talking");
+                return;
+            }
+            if (isTalking) {
+                faceEl.classList.add("talking");
+            } else {
+                faceEl.classList.remove("talking");
+            }
+        }
+
+        function speakAssistantReply(speakerName, spokenText) {
+            const cleanSpoken = String(spokenText || "").replace(/\*\*/g, "").trim();
+            if (!cleanSpoken) return;
+
+            if (captionsEnabled) {
+                const capBox = document.getElementById("liveCaptionBox");
+                if (capBox) {
+                    capBox.style.display = "block";
+                    capBox.innerHTML = `<strong>${escapeHtml(speakerName)} Captions:</strong> ${escapeHtml(cleanSpoken)}`;
+                }
+            }
+
+            if (talkAnimationTimer) {
+                clearTimeout(talkAnimationTimer);
+                talkAnimationTimer = null;
+            }
+
+            const estimatedDurationMs = Math.min(9000, Math.max(1500, cleanSpoken.length * 55));
+
+            if (audioEnabled && "speechSynthesis" in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(cleanSpoken);
+                    utterance.pitch = speakerName === "Chibs" ? 1.18 : 0.96;
+                    utterance.rate = 1.03;
+
+                    utterance.onstart = () => setTalkingState(true);
+                    utterance.onend = () => {
+                        setTalkingState(false);
+                        if (talkAnimationTimer) clearTimeout(talkAnimationTimer);
+                    };
+                    utterance.onerror = () => {
+                        setTalkingState(false);
+                    };
+
+                    setTalkingState(true);
+                    talkAnimationTimer = setTimeout(() => setTalkingState(false), estimatedDurationMs);
+                    window.speechSynthesis.speak(utterance);
+                    return;
+                } catch (_) {
+                    // Fall back to timed mouth movement if speechSynthesis is blocked
+                }
+            }
+
+            setTalkingState(true);
+            talkAnimationTimer = setTimeout(() => setTalkingState(false), estimatedDurationMs);
+        }
 
         function escapeHtml(str) {
             return String(str)
@@ -480,6 +695,10 @@
         }
 
         function backToAssistantPicker() {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            setTalkingState(false);
             document.getElementById("chat-panel").style.display = "none";
             document.getElementById("assistant-panel").style.display = "flex";
         }
@@ -646,6 +865,7 @@
 
             appendBotMessage("Chibs", htmlBody, [{ label: diagnostics.join(" | ") }]);
             conversationHistory.push({ role: "assistant", content: replyText });
+            speakAssistantReply("Chibs", replyText);
         }
 
         function drawCowOnCanvas(ctx) {
@@ -844,6 +1064,7 @@
             selectedImages = [];
             renderPreviews();
             updateActiveAgentUI(name);
+            syncControlButtons();
 
             document.getElementById("assistant-panel").style.display = "none";
             document.getElementById("chat-panel").style.display = "flex";
@@ -947,6 +1168,7 @@
                 const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
                 appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
                 conversationHistory.push({ role: "assistant", content: oliverLine });
+                speakAssistantReply("Oliver", oliverLine);
 
                 currentAssistant = "Chibs";
                 transferPending = false;
@@ -995,6 +1217,7 @@
                 const sources = extractSources(data, currentAssistant);
                 appendBotMessage(currentAssistant, formatReply(botReply), sources);
                 conversationHistory.push({ role: "assistant", content: botReply });
+                speakAssistantReply(currentAssistant, botReply);
 
                 if (botReply.toLowerCase().includes("out of my expertise")) {
                     transferPending = true;
