@@ -1,65 +1,37 @@
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ message: 'Method not allowed' });
-  }
+export const FAST_CONFIG = {
+    maxHistoryTurns: 8,
+    maxTokens: 1200,
+    timeoutMs: 25000
+};
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: 'Missing OPENROUTER_API_KEY in Vercel environment variables' });
-  }
-
-  const { messages, message, action, prompt } = req.body || {};
-
-  if (action === 'generate-image') {
-    const cleanPrompt = String(prompt || '').trim();
-    if (!cleanPrompt) {
-      return res.status(400).json({ error: 'No image prompt provided' });
+export function trimHistoryForSpeed(conversationHistory) {
+    if (!Array.isArray(conversationHistory) || conversationHistory.length === 0) {
+        return [];
     }
-    const encoded = encodeURIComponent(cleanPrompt);
-    return res.status(200).json({
-      imageUrl: `https://image.pollinations.ai/prompt/${encoded}?nologo=true`,
-      backupUrl: `https://flux.pollinations.ai/prompt/${encoded}?nologo=true`,
-      prompt: cleanPrompt
-    });
-  }
+    const systemMsg = conversationHistory[0]?.role === "system" ? [conversationHistory[0]] : [];
+    const recent = conversationHistory.slice(systemMsg.length).slice(-FAST_CONFIG.maxHistoryTurns);
+    return [...systemMsg, ...recent];
+}
 
-  if (action === 'generate-video') {
-    const cleanPrompt = String(prompt || '').trim();
-    if (!cleanPrompt) {
-      return res.status(400).json({ error: 'No video prompt provided' });
+export function buildFastSystemPrompt(name, savedUserLocation = "") {
+    const locNote = savedUserLocation ? ` The user's location is ${savedUserLocation}.` : "";
+    if (name === "Oliver") {
+        return `You are Oliver, an assistant inside Five Acres AI.${locNote} You help with electronics troubleshooting and weather. Simply mentioning the words "technology" or "electronics" does NOT trigger a transfer. Only if the user asks about unrelated non-electronics/non-weather everyday topics OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Give clear, complete, and helpful answers.`;
     }
-    return res.status(200).json({
-      videoUrl: null,
-      prompt: cleanPrompt
+    return `You are Chibs, an assistant inside Five Acres AI.${locNote} You help with everyday topics, shopping for electronics, and creating images. You cannot troubleshoot, fix, or help with electronics—that is for Oliver. Simply mentioning the words "technology", "electronics", or shopping for electronics does NOT trigger a transfer. Only if asked for electronics help/repair/setup OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Give clear, complete, and helpful answers.`;
+}
+
+export async function fetchFastCompletion(messages, signal) {
+    const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            messages: trimHistoryForSpeed(messages),
+            max_tokens: FAST_CONFIG.maxTokens,
+            temperature: 0.6
+        }),
+        signal
     });
-  }
-
-  const chatMessages = Array.isArray(messages) && messages.length > 0
-    ? messages
-    : message
-      ? [{ role: 'user', content: message }]
-      : null;
-
-  if (!chatMessages) {
-    return res.status(400).json({ error: 'No messages provided' });
-  }
-
-  try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'openrouter/free',
-        messages: chatMessages,
-      }),
-    });
-
     const data = await response.json();
-    return res.status(response.status).json(data);
-  } catch (err) {
-    return res.status(500).json({ error: 'Failed to connect to OpenRouter' });
-  }
+    return { response, data };
 }
