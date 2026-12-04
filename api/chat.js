@@ -32,6 +32,14 @@ export async function fetchFastCompletion(messages, signal) {
         }),
         signal
     });
-    const data = await response.json();
+
+    const rawText = await response.text();
+    let data = {};
+    try {
+        data = rawText ? JSON.parse(rawText) : {};
+    } catch (_) {
+        data = { error: { message: rawText || `HTTP ${response.status} non-JSON response` } };
+    }
+
     return { response, data };
 }
