@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Five Acres Computer Support</title>
+    <title>Five Acres AI</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e1b4b'/%3E%3Cpath d='M32 42 C24 42 18 37 18 29 C18 22 24 16 32 14 C40 16 46 22 46 29 C46 37 40 42 32 42 Z' fill='%23e11d48'/%3E%3Cpath d='M32 39 C27 39 23 35 23 30 C23 25 27 21 32 19 C37 21 41 25 41 30 C41 35 37 39 32 39 Z' fill='%23fb7185'/%3E%3Cpath d='M32 35 C29.5 35 27.5 33 27.5 30.5 C27.5 27.5 29.8 25.5 32 24.5 C34.2 25.5 36.5 27.5 36.5 30.5 C36.5 33 34.5 35 32 35 Z' fill='%23be123c'/%3E%3Cpath d='M32 42 L32 56' stroke='%2322c55e' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 49 C25 47 20 50 18 54 C24 55 29 53 32 49 Z' fill='%2322c55e'/%3E%3Cpath d='M32 47 C39 45 44 48 46 52 C40 53 35 51 32 47 Z' fill='%2316a34a'/%3E%3C/svg%3E">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
@@ -208,7 +208,6 @@
             flex-wrap: wrap;
         }
 
-        /* Face + Side Captions Stage */
         #faceStage {
             display: none;
             flex: 1;
@@ -415,6 +414,33 @@
             font-size: 0.9em;
         }
 
+        .status-bubble {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(37, 99, 235, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #e0f2fe;
+            border-radius: 14px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
+            font-size: 0.92em;
+            font-weight: 600;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #38bdf8;
+            animation: statusPulse 0.9s infinite alternate;
+        }
+
+        @keyframes statusPulse {
+            from { opacity: 0.35; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1.15); }
+        }
+
         .ai-bullet {
             display: block;
             margin-left: 16px;
@@ -556,18 +582,18 @@
 
     <div id="main-container">
         <div class="panel" id="security-panel">
-            <h1>Five Acres Support 🐱⚡</h1>
+            <h1>Five Acres AI 🐱⚡</h1>
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
-            <button type="button" id="enterSupportBtn">Enter Support 🚀</button>
+            <button type="button" id="enterSupportBtn">Enter Five Acres AI 🚀</button>
             <div class="tiny-status" id="entryStatus">UI v12 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
             <h3>Pick your assistant 🤖</h3>
-            <p class="subtitle">Oliver helps with electronics. Chibs helps with everyday stuff and images.</p>
-            <button type="button" onclick="selectAssistant('Oliver')">Oliver (Electronics) 💻</button>
-            <button type="button" class="chibs-btn" onclick="selectAssistant('Chibs')">Chibs (Other &amp; Images) 🎨</button>
+            <p class="subtitle">Oliver helps with electronics &amp; weather. Chibs helps with everyday stuff, shopping &amp; images.</p>
+            <button type="button" onclick="selectAssistant('Oliver')">Oliver (Electronics &amp; Weather) 💻</button>
+            <button type="button" class="chibs-btn" onclick="selectAssistant('Chibs')">Chibs (Everyday, Shopping &amp; Images) 🎨</button>
         </div>
 
         <div class="chat-panel" id="chat-panel" style="display: none;">
@@ -618,6 +644,7 @@
     <script>
         const RATE_LIMIT_RETRY_MSG = "I'm sorry, but we had an error. We will try again, but wait a moment.";
         const RATE_LIMIT_INTERVAL_MS = 10000;
+        const REQUEST_TIMEOUT_MS = 12000;
 
         const MAX_IMAGES = 10;
         let currentAssistant = "";
@@ -626,6 +653,7 @@
         let targetAssistant = "";
         let selectedImages = [];
         let replySourcesStore = [];
+        let savedUserLocation = "";
 
         let faceEnabled = false;
         let audioEnabled = false;
@@ -634,6 +662,117 @@
         let isSpeakingNow = false;
         let rateLimitRetryTimer = null;
         let rateLimitNoticeShown = false;
+
+        const STATUS_BUBBLE_ID = "liveAssistantStatusBubble";
+
+        function setAssistantStatus(assistantName, phase) {
+            const chatBox = document.getElementById("chatHistory");
+            if (!chatBox) return;
+
+            let bubble = document.getElementById(STATUS_BUBBLE_ID);
+            if (!phase) {
+                if (bubble) bubble.remove();
+                return;
+            }
+
+            if (!bubble) {
+                bubble = document.createElement("div");
+                bubble.id = STATUS_BUBBLE_ID;
+                bubble.className = "status-bubble";
+                chatBox.appendChild(bubble);
+            }
+
+            const text = phase === "responding"
+                ? `${assistantName} is responding...`
+                : `${assistantName} is thinking...`;
+
+            bubble.innerHTML = `<span class="pulse-dot"></span><span>${escapeHtml(text)}</span>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function extractLocationFromText(text) {
+            if (!text) return "";
+            const patterns = [
+                /\b(?:my location is|i am in|i'm in|im in|located in|living in|live in|from|here in|weather in|weather for)\s+([a-zA-Z0-9\s,.-]{2,45})/i,
+                /\b(?:set location to|location:)\s*([a-zA-Z0-9\s,.-]{2,45})/i
+            ];
+            for (const re of patterns) {
+                const match = text.match(re);
+                if (match && match[1]) {
+                    const cleaned = match[1]
+                        .replace(/\b(today|tonight|right now|please|thanks|thank you|for me)\b.*$/i, "")
+                        .replace(/[.?!]+$/, "")
+                        .trim();
+                    if (cleaned.length >= 2) return cleaned;
+                }
+            }
+            return "";
+        }
+
+        function isWeatherQuestion(text) {
+            return /\b(weather|forecast|temperature|temp|humidity|wind|rain|snow|thunderstorm|storm|sunny|cloudy)\b/i.test(text || "");
+        }
+
+        function weatherCodeToText(code) {
+            const map = {
+                0: "Clear sky",
+                1: "Mainly clear",
+                2: "Partly cloudy",
+                3: "Overcast",
+                45: "Foggy",
+                48: "Depositing rime fog",
+                51: "Light drizzle",
+                53: "Moderate drizzle",
+                55: "Dense drizzle",
+                61: "Slight rain",
+                63: "Moderate rain",
+                65: "Heavy rain",
+                71: "Slight snow fall",
+                73: "Moderate snow fall",
+                75: "Heavy snow fall",
+                80: "Rain showers",
+                81: "Moderate rain showers",
+                82: "Violent rain showers",
+                85: "Snow showers",
+                86: "Heavy snow showers",
+                95: "Thunderstorm",
+                96: "Thunderstorm with slight hail",
+                99: "Thunderstorm with heavy hail"
+            };
+            return map[code] || `Weather code ${code}`;
+        }
+
+        async function fetchWeatherForLocation(locationQuery) {
+            const cleanLoc = String(locationQuery || "").trim();
+            if (!cleanLoc) return null;
+
+            const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanLoc)}&count=1&language=en&format=json`;
+            const geoRes = await fetch(geoUrl);
+            if (!geoRes.ok) throw new Error("Geocoding failed");
+            const geoData = await geoRes.json();
+            const place = geoData?.results?.[0];
+            if (!place) return null;
+
+            const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
+            const wRes = await fetch(weatherUrl);
+            if (!wRes.ok) throw new Error("Weather lookup failed");
+            const wData = await wRes.json();
+            const cur = wData?.current;
+            if (!cur) return null;
+
+            const placeLabel = [place.name, place.admin1, place.country].filter(Boolean).join(", ");
+            const condition = weatherCodeToText(cur.weather_code);
+            const summary =
+                `Current weather for **${placeLabel}**: **${condition}**, **${Math.round(cur.temperature_2m)}°F** ` +
+                `(feels like ${Math.round(cur.apparent_temperature)}°F), humidity ${cur.relative_humidity_2m}%, ` +
+                `wind ${Math.round(cur.wind_speed_10m)} mph.`;
+
+            return {
+                placeLabel,
+                summary,
+                sourceUrl: "https://open-meteo.com/"
+            };
+        }
 
         function clearRateLimitRetry() {
             if (rateLimitRetryTimer) {
@@ -671,7 +810,7 @@
             const token = getCaptchaToken();
 
             if (!token) {
-                alert("Please complete the reCAPTCHA check before entering support!");
+                alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
                 if (statusEl) {
                     statusEl.textContent = "UI v12 ready";
                 }
@@ -841,6 +980,11 @@
                 updateCaptionsDisplay(speakerName, cleanSpoken);
             }
 
+            if (!audioEnabled) {
+                stopSpeakingAnimation();
+                return;
+            }
+
             stopSpeakingAnimation();
             isSpeakingNow = true;
             setTalkingState(true);
@@ -849,12 +993,12 @@
                 stopSpeakingAnimation();
             }, 45000);
 
-            if (audioEnabled && "speechSynthesis" in window) {
+            if ("speechSynthesis" in window) {
                 try {
                     window.speechSynthesis.cancel();
                     const utterance = new SpeechSynthesisUtterance(cleanSpoken);
                     utterance.pitch = speakerName === "Chibs" ? 1.18 : 0.96;
-                    utterance.rate = 1.03;
+                    utterance.rate = 1.08;
 
                     utterance.onstart = () => {
                         if (isSpeakingNow) setTalkingState(true);
@@ -873,7 +1017,7 @@
                 }
             }
 
-            const fallbackMs = Math.min(15000, Math.max(1800, cleanSpoken.length * 60));
+            const fallbackMs = Math.min(12000, Math.max(1400, cleanSpoken.length * 45));
             talkSafetyTimer = setTimeout(() => stopSpeakingAnimation(), fallbackMs);
         }
 
@@ -902,12 +1046,13 @@
         function updateActiveAgentUI(name) {
             const label = document.getElementById("activeAgentLabel");
             if (label) {
-                label.textContent = name === "Oliver" ? "Oliver (Electronics) 💻" : "Chibs (Everyday & Images) 🎨";
+                label.textContent = name === "Oliver" ? "Oliver (Electronics & Weather) 💻" : "Chibs (Everyday, Shopping & Images) 🎨";
             }
         }
 
         function backToAssistantPicker() {
             clearRateLimitRetry();
+            setAssistantStatus("", "");
             if ("speechSynthesis" in window) {
                 window.speechSynthesis.cancel();
             }
@@ -932,7 +1077,7 @@
 
             if (found.length === 0) {
                 found.push({
-                    label: `${assistantName} via OpenRouter (${data?.model || "openrouter/free"}) — no external web sources were returned for this reply.`
+                    label: `${assistantName} via Five Acres AI (${data?.model || "openrouter/free"})`
                 });
             }
 
@@ -940,6 +1085,7 @@
         }
 
         function appendBotMessage(assistantName, htmlBody, sources = []) {
+            setAssistantStatus("", "");
             const chatBox = document.getElementById("chatHistory");
             const sourceId = replySourcesStore.length;
             replySourcesStore.push(sources);
@@ -991,7 +1137,21 @@
                 .trim() || text.trim();
         }
 
-        function loadImageWithTimeout(url, timeoutMs = 12000) {
+        function shouldTransferFromChibsToOliver(text) {
+            if (!text) return false;
+            // Explicitly asking for Oliver or asking for electronics help/troubleshooting/repair/setup
+            if (/\b(speak to|talk to|switch to|transfer to|get me)\s+oliver\b/i.test(text)) {
+                return true;
+            }
+            // Do NOT transfer just for mentioning the words "technology" or "electronics" or shopping for electronics
+            const isShoppingForElectronics = /\b(shop|shopping|buy|buying|price|prices|deal|deals|recommendation|recommendations|compare|looking for|gift)\b.*\b(electronics?|tech|technology|laptop|phone|tablet|tv|camera|headphones|console)\b|\b(electronics?|tech|technology)\s+(shop|shopping|deals|prices|recommendations)\b/i.test(text);
+            if (isShoppingForElectronics) {
+                return false;
+            }
+            return /\b(fix|repair|troubleshoot|troubleshooting|broken|cracked|won't turn on|not turning on|wont turn on|battery drain|charging issue|charger issue|error code|blue screen|bsod|driver|install|configure|setup|set up)\b.*\b(electronics?|device|devices|phone|iphone|android|laptop|pc|computer|tablet|ipad|chromebook|console|switch|router|wifi|wi-fi|camera|printer|tv)\b|\b(help with|troubleshoot|fix|repair)\s+(my\s+)?(electronics?|device|devices|phone|laptop|pc|computer|tablet|console|tv)\b/i.test(text);
+        }
+
+        function loadImageWithTimeout(url, timeoutMs = 8000) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 let done = false;
@@ -1026,33 +1186,31 @@
 
         async function runChibsImageGeneration(promptText) {
             const cleanPrompt = extractImagePrompt(promptText);
-            const chatBox = document.getElementById("chatHistory");
-            const statusId = "chibs-img-status-" + Date.now();
-
-            chatBox.innerHTML += `<div class='msg-block system-msg-block' id='${statusId}'>Chibs is trying to create an image of "${escapeHtml(cleanPrompt)}"... 🎨</div>`;
-            chatBox.scrollTop = chatBox.scrollHeight;
+            setAssistantStatus("Chibs", "thinking");
 
             const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
             let finalUrl = fallbackDataUrl;
             const diagnostics = [];
 
             try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
                 const res = await fetch("/api/chat", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "generate-image", prompt: cleanPrompt })
+                    body: JSON.stringify({ action: "generate-image", prompt: cleanPrompt }),
+                    signal: controller.signal
                 });
+                clearTimeout(timer);
+
+                setAssistantStatus("Chibs", "responding");
                 diagnostics.push(`API status: ${res.status}`);
                 const imgData = await res.json();
 
                 const candidates = [imgData?.imageUrl, imgData?.backupUrl].filter(Boolean);
-                if (candidates.length === 0) {
-                    diagnostics.push("No image URLs returned by /api/chat");
-                }
-
                 for (const candidateUrl of candidates) {
                     try {
-                        await loadImageWithTimeout(candidateUrl, 12000);
+                        await loadImageWithTimeout(candidateUrl, 8000);
                         finalUrl = candidateUrl;
                         diagnostics.push(`Loaded external image: ${new URL(candidateUrl).hostname}`);
                         break;
@@ -1061,15 +1219,13 @@
                     }
                 }
             } catch (fetchErr) {
+                setAssistantStatus("Chibs", "responding");
                 diagnostics.push(`Fetch error: ${fetchErr.message}`);
             }
 
             if (finalUrl === fallbackDataUrl) {
                 diagnostics.push("Used browser canvas fallback");
             }
-
-            const statusEl = document.getElementById(statusId);
-            if (statusEl) statusEl.remove();
 
             const replyText = `Here is the image I created for "${cleanPrompt}"! 🎨🐾`;
             const htmlBody =
@@ -1264,14 +1420,16 @@
         }
 
         function getSystemPrompt(name) {
+            const locNote = savedUserLocation ? ` The user has told you their location is "${savedUserLocation}".` : "";
             if (name === "Oliver") {
-                return "You are Oliver, an IT specialist. Help users troubleshoot devices and analyze any images they upload. If the user asks about anything non-electronics related OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
+                return `You are Oliver, an assistant inside Five Acres AI. You are a fast, helpful IT specialist who can also check weather when asked.${locNote} Help users troubleshoot devices, answer weather questions using any location provided, and analyze uploaded images. Simply mentioning the words "technology" or "electronics" should NOT trigger a transfer. Only if the user asks about unrelated non-electronics/non-weather everyday topics OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Keep answers concise and fast.`;
             }
-            return "You are Chibs, an everyday AI companion. Help with weather, traffic, general everyday topics, create brand-new images from text prompts when asked, and analyze/describe uploaded images. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Do not help with electronics; if asked about electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Never mention transferring unless saying that exact sentence.";
+            return `You are Chibs, an assistant inside Five Acres AI.${locNote} You can help with general everyday topics, help shop for electronics (such as comparing products, features, or buying ideas), create brand-new images from text prompts when asked, and analyze/describe uploaded images. However, you CANNOT troubleshoot, fix, set up, or help with electronics—that is for Oliver. Simply mentioning the words "technology" or "electronics" (or shopping for electronics) should NOT trigger a transfer. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Only if asked to help/troubleshoot/fix electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Keep answers concise and fast.`;
         }
 
         function selectAssistant(name) {
             clearRateLimitRetry();
+            setAssistantStatus("", "");
             currentAssistant = name;
             transferPending = false;
             targetAssistant = "";
@@ -1286,11 +1444,11 @@
             conversationHistory = [{ role: "system", content: getSystemPrompt(name) }];
 
             const greeting = name === "Oliver"
-                ? "Hello, I am Oliver, your IT specialist today. To start, please tell me your device's make and model, and your issues today for that device. If you have a issue with anything non-electronics related, please ask for our other representative, Chibs. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                : "Hello, I am Chibs, your everyday AI companion. You can ask me the weather, traffic, etc., or ask me to create images! But one thing, I cannot help with electronics. That is for Oliver, he knows way better than I do. (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
+                ? "Hello, I am Oliver on Five Acres AI. Tell me your device's make and model and any issues—or tell me your location and ask for the weather! (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
+                : "Hello, I am Chibs on Five Acres AI. I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
 
             document.getElementById("chatHistory").innerHTML = "";
-            appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres Computer Support` }]);
+            appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres AI` }]);
             conversationHistory.push({ role: "assistant", content: greeting });
             speakAssistantReply(name, greeting);
         }
@@ -1301,7 +1459,7 @@
                 reader.onload = (e) => {
                     const img = new Image();
                     img.onload = () => {
-                        const maxDim = 1024;
+                        const maxDim = 900;
                         let { width, height } = img;
                         if (width > maxDim || height > maxDim) {
                             if (width > height) {
@@ -1316,7 +1474,7 @@
                         canvas.width = width;
                         canvas.height = height;
                         canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL("image/jpeg", 0.8));
+                        resolve(canvas.toDataURL("image/jpeg", 0.78));
                     };
                     img.src = e.target.result;
                 };
@@ -1350,16 +1508,73 @@
                 .join("");
         }
 
+        async function handleOliverWeatherIfNeeded(assistantForTurn, msg) {
+            if (assistantForTurn !== "Oliver" || !msg) return false;
+
+            const detectedLoc = extractLocationFromText(msg);
+            if (detectedLoc) {
+                savedUserLocation = detectedLoc;
+                conversationHistory[0] = { role: "system", content: getSystemPrompt("Oliver") };
+            }
+
+            if (!isWeatherQuestion(msg)) return false;
+
+            const targetLoc = detectedLoc || savedUserLocation;
+            if (!targetLoc) {
+                setAssistantStatus("Oliver", "responding");
+                const askLocReply = "I'd love to check the weather for you! What city or location are you in?";
+                appendBotMessage("Oliver", formatReply(askLocReply), [{ label: "Weather location prompt" }]);
+                conversationHistory.push({ role: "assistant", content: askLocReply });
+                speakAssistantReply("Oliver", askLocReply);
+                return true;
+            }
+
+            setAssistantStatus("Oliver", "thinking");
+            try {
+                const weatherResult = await fetchWeatherForLocation(targetLoc);
+                setAssistantStatus("Oliver", "responding");
+                if (!weatherResult) {
+                    const notFoundReply = `I couldn't find a matching location for "${targetLoc}". Try sharing a city and state or ZIP code!`;
+                    appendBotMessage("Oliver", formatReply(notFoundReply), [{ label: "Open-Meteo Geocoding" }]);
+                    conversationHistory.push({ role: "assistant", content: notFoundReply });
+                    speakAssistantReply("Oliver", notFoundReply);
+                    return true;
+                }
+
+                appendBotMessage("Oliver", formatReply(weatherResult.summary), [
+                    { title: "Open-Meteo Weather API", url: weatherResult.sourceUrl }
+                ]);
+                conversationHistory.push({ role: "assistant", content: weatherResult.summary });
+                speakAssistantReply("Oliver", weatherResult.summary);
+                return true;
+            } catch (_) {
+                setAssistantStatus("Oliver", "responding");
+                const errWeatherReply = `I had trouble pulling the weather for "${targetLoc}" right now—try asking again in a moment!`;
+                appendBotMessage("Oliver", formatReply(errWeatherReply), [{ label: "Open-Meteo Weather API" }]);
+                conversationHistory.push({ role: "assistant", content: errWeatherReply });
+                speakAssistantReply("Oliver", errWeatherReply);
+                return true;
+            }
+        }
+
         async function requestAssistantCompletion(assistantForTurn) {
             const chatBox = document.getElementById("chatHistory");
+            setAssistantStatus(assistantForTurn, "thinking");
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
             try {
+                const recentMessages = conversationHistory.slice(-12);
                 const response = await fetch("/api/chat", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ messages: conversationHistory })
+                    body: JSON.stringify({ messages: recentMessages }),
+                    signal: controller.signal
                 });
+                clearTimeout(timeoutId);
 
+                setAssistantStatus(assistantForTurn, "responding");
                 const data = await response.json();
 
                 if (!response.ok || !data.choices || !data.choices[0]) {
@@ -1377,6 +1592,7 @@
                     }
 
                     clearRateLimitRetry();
+                    setAssistantStatus("", "");
                     chatBox.innerHTML += "<div class='msg-block system-msg-block'>System error: " + escapeHtml(errMsg) + " 🐾</div>";
                     chatBox.scrollTop = chatBox.scrollHeight;
                     return;
@@ -1394,8 +1610,13 @@
                     targetAssistant = assistantForTurn === "Oliver" ? "Chibs" : "Oliver";
                 }
             } catch (error) {
+                clearTimeout(timeoutId);
                 clearRateLimitRetry();
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Connection error! 🐾</div>";
+                setAssistantStatus("", "");
+                const msgText = error?.name === "AbortError"
+                    ? "System: Request took too long—please try again! ⚡"
+                    : "System: Connection error! 🐾";
+                chatBox.innerHTML += `<div class='msg-block system-msg-block'>${msgText}</div>`;
                 chatBox.scrollTop = chatBox.scrollHeight;
             }
         }
@@ -1406,6 +1627,11 @@
             if (!msg && selectedImages.length === 0) return;
 
             clearRateLimitRetry();
+
+            const detectedLoc = extractLocationFromText(msg);
+            if (detectedLoc) {
+                savedUserLocation = detectedLoc;
+            }
 
             const chatBox = document.getElementById("chatHistory");
             const imagesToSend = [...selectedImages];
@@ -1432,6 +1658,7 @@
             renderPreviews();
 
             if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
+                setAssistantStatus("Oliver", "responding");
                 const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
                 appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
                 conversationHistory.push({ role: "assistant", content: oliverLine });
@@ -1453,6 +1680,30 @@
                 return;
             }
 
+            if (currentAssistant === "Chibs" && msg && shouldTransferFromChibsToOliver(msg)) {
+                setAssistantStatus("Chibs", "responding");
+                const chibsLine = "I cannot do your request because it is out of my expertise. Please add more details before I transfer you.";
+                appendBotMessage("Chibs", formatReply(chibsLine), [{ label: "Chibs electronics help handoff" }]);
+                conversationHistory.push({ role: "assistant", content: chibsLine });
+                speakAssistantReply("Chibs", chibsLine);
+
+                currentAssistant = "Oliver";
+                transferPending = false;
+                targetAssistant = "";
+                updateActiveAgentUI("Oliver");
+                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to Oliver...</div>";
+                conversationHistory[0] = { role: "system", content: getSystemPrompt("Oliver") };
+
+                if (await handleOliverWeatherIfNeeded("Oliver", msg)) {
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    return;
+                }
+
+                await requestAssistantCompletion("Oliver");
+                chatBox.scrollTop = chatBox.scrollHeight;
+                return;
+            }
+
             if (transferPending) {
                 currentAssistant = targetAssistant;
                 transferPending = false;
@@ -1461,8 +1712,13 @@
                 conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
                 conversationHistory.push({
                     role: "system",
-                    content: "You are now " + currentAssistant + ". The user was just transferred to you after adding more details. Read the past conversation and why they were transferred, introduce yourself briefly as " + currentAssistant + " without saying 'you're being transferred', and follow up directly on their request."
+                    content: "You are now " + currentAssistant + ". Introduce yourself briefly and help directly with the user's request."
                 });
+            }
+
+            if (await handleOliverWeatherIfNeeded(currentAssistant, msg)) {
+                chatBox.scrollTop = chatBox.scrollHeight;
+                return;
             }
 
             await requestAssistantCompletion(currentAssistant);
