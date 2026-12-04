@@ -351,7 +351,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Five Acres AI 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v14 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v15 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -405,6 +405,34 @@
             <ul id="sourcesList"></ul>
         </div>
     </div>
+
+    <script>
+        function enterFiveAcresAI() {
+            const statusEl = document.getElementById("entryStatus");
+            let token = "";
+            try {
+                if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
+                    token = String(window.grecaptcha.getResponse() || "").trim();
+                }
+            } catch (_) {}
+
+            const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+            if (!token && !isLocalHost) {
+                alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
+                if (statusEl) statusEl.textContent = "UI v15 ready";
+                return;
+            }
+
+            if (statusEl) statusEl.textContent = "UI v15 ready";
+            document.getElementById("security-panel").style.display = "none";
+            document.getElementById("assistant-panel").style.display = "flex";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById("enterSupportBtn");
+            if (btn) btn.addEventListener("click", enterFiveAcresAI);
+        });
+    </script>
 
     <script type="module">
         import { FAST_CONFIG, buildFastSystemPrompt, fetchFastCompletion } from "./chat.js";
@@ -528,35 +556,6 @@
             const combined = `${errMsgText || ""} ${data?.error?.code || ""} ${data?.error?.type || ""}`.toLowerCase();
             return combined.includes("rate limit") || combined.includes("rate-limit") || combined.includes("too many requests") || combined.includes("quota exceeded") || combined.includes("429");
         }
-
-        function getCaptchaToken() {
-            try {
-                if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
-                    return String(window.grecaptcha.getResponse() || "").trim();
-                }
-            } catch (_) {}
-            return "";
-        }
-
-        function openAssistantPicker() {
-            const statusEl = document.getElementById("entryStatus");
-            const token = getCaptchaToken();
-
-            if (!token) {
-                alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
-                if (statusEl) statusEl.textContent = "UI v14 ready";
-                return false;
-            }
-
-            if (statusEl) statusEl.textContent = "UI v14 ready";
-            document.getElementById("security-panel").style.display = "none";
-            document.getElementById("assistant-panel").style.display = "flex";
-            return true;
-        }
-
-        document.getElementById("enterSupportBtn").addEventListener("click", () => {
-            openAssistantPicker();
-        });
 
         function applyFaceScreenMode(enable) {
             const container = document.getElementById("main-container");
@@ -938,7 +937,7 @@
                 setAssistantStatus(assistantForTurn, "responding");
 
                 if (!response.ok || !data.choices || !data.choices[0]) {
-                    const errMsg = data.error?.message || data.error || "No response from AI.";
+                    const errMsg = data.error?.message || data.error || `HTTP ${response.status} — No response from AI.`;
                     if (isRateLimitError(response.status, data, errMsg)) {
                         if (!rateLimitNoticeShown) {
                             rateLimitNoticeShown = true;
@@ -969,7 +968,10 @@
                 clearTimeout(timeoutId);
                 clearRateLimitRetry();
                 setAssistantStatus("", "");
-                const msgText = error?.name === "AbortError" ? "System: Request took too long—please try again! ⚡" : "System: Connection error! 🐾";
+                const detail = error?.message ? ` (${error.message})` : "";
+                const msgText = error?.name === "AbortError"
+                    ? "System: Request took too long—please try again! ⚡"
+                    : `System: Connection error${escapeHtml(detail)}! 🐾`;
                 chatBox.innerHTML += `<div class='msg-block system-msg-block'>${msgText}</div>`;
                 chatBox.scrollTop = chatBox.scrollHeight;
             }
@@ -1029,7 +1031,7 @@
 
             if (currentAssistant === "Chibs" && msg && shouldTransferFromChibsToOliver(msg)) {
                 setAssistantStatus("Chibs", "responding");
-                const chibsLine = "I'm sorry, but your question is out of my expertise. Please add more details before I transfer you.";
+                const chibsLine = "I cannot do your request because it is out of my expertise. Please add more details before I transfer you.";
                 appendBotMessage("Chibs", formatReply(chibsLine), [{ label: "Chibs electronics help handoff" }]);
                 conversationHistory.push({ role: "assistant", content: chibsLine });
                 speakAssistantReply("Chibs", chibsLine);
