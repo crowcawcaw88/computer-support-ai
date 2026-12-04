@@ -351,7 +351,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Five Acres AI 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v20 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v21 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -421,6 +421,7 @@
         let selectedImages = [];
         let replySourcesStore = [];
         let savedUserLocation = "";
+        let awaitingWeatherLocation = false;
 
         let faceEnabled = false;
         let audioEnabled = false;
@@ -483,12 +484,16 @@
 
         function extractLocationFromText(text) {
             if (!text) return "";
+            const trimmed = String(text).trim();
+            if (/^\d{5}(?:-\d{4})?$/.test(trimmed)) return trimmed;
+
             const patterns = [
                 /\b(?:my location is|i am in|i'm in|im in|located in|living in|live in|from|here in|weather in|weather for)\s+([a-zA-Z0-9\s,.-]{2,45})/i,
-                /\b(?:set location to|location:)\s*([a-zA-Z0-9\s,.-]{2,45})/i
+                /\b(?:set location to|location:)\s*([a-zA-Z0-9\s,.-]{2,45})/i,
+                /\b(\d{5}(?:-\d{4})?)\b/
             ];
             for (const re of patterns) {
-                const match = text.match(re);
+                const match = trimmed.match(re);
                 if (match && match[1]) {
                     const cleaned = match[1]
                         .replace(/\b(today|tonight|right now|please|thanks|thank you|for me)\b.*$/i, "")
@@ -501,7 +506,9 @@
         }
 
         function isWeatherQuestion(text) {
-            return /\b(weather|forecast|temperature|temp|humidity|wind|rain|snow|thunderstorm|storm|sunny|cloudy)\b/i.test(text || "");
+            const trimmed = String(text || "").trim();
+            if (/^\d{5}(?:-\d{4})?$/.test(trimmed)) return true;
+            return /\b(weather|forecast|temperature|temp|humidity|wind|rain|snow|thunderstorm|storm|sunny|cloudy)\b/i.test(trimmed);
         }
 
         function weatherCodeToText(code) {
@@ -874,6 +881,7 @@
             currentAssistant = name;
             transferPending = false;
             targetAssistant = "";
+            awaitingWeatherLocation = false;
             selectedImages = [];
             renderPreviews();
             updateActiveAgentUI(name);
@@ -903,10 +911,13 @@
                 savedUserLocation = detectedLoc;
                 conversationHistory[0] = { role: "system", content: buildFastSystemPrompt(assistantForTurn, savedUserLocation) };
             }
-            if (!isWeatherQuestion(msg)) return false;
+
+            const shouldCheckWeather = isWeatherQuestion(msg) || (awaitingWeatherLocation && Boolean(detectedLoc));
+            if (!shouldCheckWeather) return false;
 
             const targetLoc = detectedLoc || savedUserLocation;
             if (!targetLoc) {
+                awaitingWeatherLocation = true;
                 setAssistantStatus(assistantForTurn, "responding");
                 const askLocReply = "What city or ZIP code should I check the weather for? 📍🌤️";
                 appendBotMessage(assistantForTurn, formatReply(askLocReply), [{ label: "Weather location prompt" }]);
@@ -915,6 +926,7 @@
                 return true;
             }
 
+            awaitingWeatherLocation = false;
             setAssistantStatus(assistantForTurn, "thinking");
             try {
                 const weatherResult = await fetchWeatherForLocation(targetLoc);
@@ -1098,11 +1110,11 @@
             const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
             if (!token && !isLocalHost) {
                 alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
-                if (statusEl) statusEl.textContent = "UI v20 ready";
+                if (statusEl) statusEl.textContent = "UI v21 ready";
                 return;
             }
 
-            if (statusEl) statusEl.textContent = "UI v20 ready";
+            if (statusEl) statusEl.textContent = "UI v21 ready";
             document.getElementById("security-panel").style.display = "none";
             document.getElementById("assistant-panel").style.display = "flex";
         }
