@@ -351,14 +351,14 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Five Acres AI 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v15 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v17 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
             <h3>Pick your assistant 🤖</h3>
             <p class="subtitle">Oliver helps with electronics &amp; weather. Chibs helps with everyday stuff, shopping &amp; images.</p>
-            <button type="button" onclick="selectAssistant('Oliver')">Oliver (Electronics &amp; Weather) 💻</button>
-            <button type="button" class="chibs-btn" onclick="selectAssistant('Chibs')">Chibs (Everyday, Shopping &amp; Images) 🎨</button>
+            <button type="button" id="pickOliverBtn">Oliver (Electronics &amp; Weather) 💻</button>
+            <button type="button" id="pickChibsBtn" class="chibs-btn">Chibs (Everyday, Shopping &amp; Images) 🎨</button>
         </div>
 
         <div class="chat-panel" id="chat-panel" style="display: none;">
@@ -367,10 +367,10 @@
                     <span><span class="dot"></span><span id="activeAgentLabel">Assistant</span></span>
                 </div>
                 <div class="header-controls">
-                    <button type="button" class="mini-toggle-btn" id="toggleFaceBtn" onclick="toggleFace()">Face: OFF 🙈 (Enable)</button>
-                    <button type="button" class="mini-toggle-btn" id="toggleAudioBtn" onclick="toggleAudio()">Audio: OFF 🔇 (Enable)</button>
-                    <button type="button" class="mini-toggle-btn" id="toggleCaptionsBtn" onclick="toggleCaptions()">Captions: OFF 💬 (Enable)</button>
-                    <button type="button" class="mini-toggle-btn" onclick="backToAssistantPicker()">Switch ⇄</button>
+                    <button type="button" class="mini-toggle-btn" id="toggleFaceBtn">Face: OFF 🙈 (Enable)</button>
+                    <button type="button" class="mini-toggle-btn" id="toggleAudioBtn">Audio: OFF 🔇 (Enable)</button>
+                    <button type="button" class="mini-toggle-btn" id="toggleCaptionsBtn">Captions: OFF 💬 (Enable)</button>
+                    <button type="button" class="mini-toggle-btn" id="switchAgentBtn">Switch ⇄</button>
                 </div>
             </div>
             <div id="faceStage">
@@ -384,22 +384,22 @@
             <div id="chatHistory"></div>
             <div id="liveCaptionBox"></div>
             <div id="inputBarArea">
-                <input type="text" id="userMessage" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
-                <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
+                <input type="text" id="userMessage" placeholder="Type your message here...">
+                <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
                 <div id="imagePreview"></div>
                 <div class="btn-row">
-                    <button type="button" class="upload-btn" onclick="document.getElementById('imageInput').click()" style="flex: 1;">Submit Image (Max 10) 🖼️</button>
-                    <button type="button" class="send-btn" onclick="sendMessage()" style="flex: 2;">Send 💌</button>
+                    <button type="button" class="upload-btn" id="uploadImageBtn" style="flex: 1;">Submit Image (Max 10) 🖼️</button>
+                    <button type="button" class="send-btn" id="sendMsgBtn" style="flex: 2;">Send 💌</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="sourcesModalBackdrop" onclick="if(event.target.id==='sourcesModalBackdrop') closeSourcesModal()">
+    <div id="sourcesModalBackdrop">
         <div id="sourcesModal">
             <div id="sourcesModalHeader">
                 <h4>Sources 📚</h4>
-                <button type="button" id="closeSourcesBtn" onclick="closeSourcesModal()">✕</button>
+                <button type="button" id="closeSourcesBtn">✕</button>
             </div>
             <p id="sourcesDisclaimer">This is where I got my info. AI isn't always right, so double-check me.</p>
             <ul id="sourcesList"></ul>
@@ -419,25 +419,55 @@
             const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
             if (!token && !isLocalHost) {
                 alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
-                if (statusEl) statusEl.textContent = "UI v15 ready";
+                if (statusEl) statusEl.textContent = "UI v17 ready";
                 return;
             }
 
-            if (statusEl) statusEl.textContent = "UI v15 ready";
+            if (statusEl) statusEl.textContent = "UI v17 ready";
             document.getElementById("security-panel").style.display = "none";
             document.getElementById("assistant-panel").style.display = "flex";
         }
 
+        function fallbackOpenChat(name) {
+            document.getElementById("assistant-panel").style.display = "none";
+            document.getElementById("chat-panel").style.display = "flex";
+            const label = document.getElementById("activeAgentLabel");
+            if (label) {
+                label.textContent = name === "Oliver" ? "Oliver (Electronics & Weather) 💻" : "Chibs (Everyday, Shopping & Images) 🎨";
+            }
+            const history = document.getElementById("chatHistory");
+            if (history && !history.innerHTML.trim()) {
+                const greeting = name === "Oliver"
+                    ? "Hello, I am Oliver on Five Acres AI! 💻 Tell me your device's make and model and any issues—or ask for the weather! 🌤️ (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
+                    : "Hello, I am Chibs on Five Acres AI! 🎨 I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). 💻 (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
+                history.innerHTML = `<div class='msg-block'><strong>${name}:</strong> ${greeting}</div>`;
+            }
+        }
+
+        window.selectAssistant = function (name) {
+            if (typeof window.__fiveAcresSelectAssistant === "function") {
+                window.__fiveAcresSelectAssistant(name);
+            } else {
+                fallbackOpenChat(name);
+            }
+        };
+
         document.addEventListener("DOMContentLoaded", () => {
-            const btn = document.getElementById("enterSupportBtn");
-            if (btn) btn.addEventListener("click", enterFiveAcresAI);
+            const enterBtn = document.getElementById("enterSupportBtn");
+            if (enterBtn) enterBtn.addEventListener("click", enterFiveAcresAI);
+
+            const oliverBtn = document.getElementById("pickOliverBtn");
+            if (oliverBtn) oliverBtn.addEventListener("click", () => window.selectAssistant("Oliver"));
+
+            const chibsBtn = document.getElementById("pickChibsBtn");
+            if (chibsBtn) chibsBtn.addEventListener("click", () => window.selectAssistant("Chibs"));
         });
     </script>
 
     <script type="module">
         import { FAST_CONFIG, buildFastSystemPrompt, fetchFastCompletion } from "./chat.js";
 
-        const RATE_LIMIT_RETRY_MSG = "I'm sorry, but we had an error. We will try again, but wait a moment.";
+        const RATE_LIMIT_RETRY_MSG = "I'm sorry, but we had an error. We will try again, but wait a moment. ⏳";
         const RATE_LIMIT_INTERVAL_MS = 10000;
         const REQUEST_TIMEOUT_MS = FAST_CONFIG.timeoutMs;
 
@@ -507,15 +537,15 @@
 
         function weatherCodeToText(code) {
             const map = {
-                0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-                45: "Foggy", 48: "Depositing rime fog", 51: "Light drizzle", 53: "Moderate drizzle",
-                55: "Dense drizzle", 61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
-                71: "Slight snow fall", 73: "Moderate snow fall", 75: "Heavy snow fall",
-                80: "Rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
-                85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorm",
-                96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail"
+                0: "Clear sky ☀️", 1: "Mainly clear 🌤️", 2: "Partly cloudy ⛅", 3: "Overcast ☁️",
+                45: "Foggy 🌫️", 48: "Depositing rime fog 🌫️", 51: "Light drizzle 🌦️", 53: "Moderate drizzle 🌦️",
+                55: "Dense drizzle 🌧️", 61: "Slight rain 🌧️", 63: "Moderate rain 🌧️", 65: "Heavy rain 🌧️",
+                71: "Slight snow fall ❄️", 73: "Moderate snow fall ❄️", 75: "Heavy snow fall ❄️",
+                80: "Rain showers 🌦️", 81: "Moderate rain showers 🌧️", 82: "Violent rain showers ⛈️",
+                85: "Snow showers ❄️", 86: "Heavy snow showers ❄️", 95: "Thunderstorm ⛈️",
+                96: "Thunderstorm with slight hail ⛈️", 99: "Thunderstorm with heavy hail ⛈️"
             };
-            return map[code] || `Weather code ${code}`;
+            return map[code] || `Weather code ${code} 🌡️`;
         }
 
         async function fetchWeatherForLocation(locationQuery) {
@@ -538,7 +568,7 @@
 
             const placeLabel = [place.name, place.admin1, place.country].filter(Boolean).join(", ");
             const condition = weatherCodeToText(cur.weather_code);
-            const summary = `Current weather for **${placeLabel}**: **${condition}**, **${Math.round(cur.temperature_2m)}°F** (feels like ${Math.round(cur.apparent_temperature)}°F), humidity ${cur.relative_humidity_2m}%, wind ${Math.round(cur.wind_speed_10m)} mph.`;
+            const summary = `Current weather for **${placeLabel}**: **${condition}**, **${Math.round(cur.temperature_2m)}°F** 🌡️ (feels like ${Math.round(cur.apparent_temperature)}°F), humidity ${cur.relative_humidity_2m}% 💧, wind ${Math.round(cur.wind_speed_10m)} mph 💨.`;
 
             return { placeLabel, summary, sourceUrl: "https://open-meteo.com/" };
         }
@@ -718,9 +748,16 @@
             const chatBox = document.getElementById("chatHistory");
             const sourceId = replySourcesStore.length;
             replySourcesStore.push(sources);
-            chatBox.innerHTML +=
-                `<div class='msg-block'><strong>${escapeHtml(assistantName)}:</strong> ${htmlBody}` +
-                `<button type="button" class="sources-btn" onclick="openSourcesModal(${sourceId})">Sources 🔍</button></div>`;
+            const block = document.createElement("div");
+            block.className = "msg-block";
+            block.innerHTML = `<strong>${escapeHtml(assistantName)}:</strong> ${htmlBody}`;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sources-btn";
+            btn.textContent = "Sources 🔍";
+            btn.addEventListener("click", () => openSourcesModal(sourceId));
+            block.appendChild(btn);
+            chatBox.appendChild(block);
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
@@ -824,14 +861,16 @@
             conversationHistory = [{ role: "system", content: buildFastSystemPrompt(name, savedUserLocation) }];
 
             const greeting = name === "Oliver"
-                ? "Hello, I am Oliver on Five Acres AI. Tell me your device's make and model and any issues—or ask for the weather! (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                : "Hello, I am Chibs on Five Acres AI. I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
+                ? "Hello, I am Oliver on Five Acres AI! 💻 Tell me your device's make and model and any issues—or ask for the weather! 🌤️ (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
+                : "Hello, I am Chibs on Five Acres AI! 🎨 I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). 💻 (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
 
             document.getElementById("chatHistory").innerHTML = "";
             appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres AI` }]);
             conversationHistory.push({ role: "assistant", content: greeting });
             speakAssistantReply(name, greeting);
         }
+
+        window.__fiveAcresSelectAssistant = selectAssistant;
 
         function compressImage(file) {
             return new Promise((resolve) => {
@@ -881,9 +920,20 @@
         }
 
         function renderPreviews() {
-            document.getElementById("imagePreview").innerHTML = selectedImages
-                .map((src, i) => `<div class="preview-item"><img src="${src}"><span onclick="removeImage(${i})">×</span></div>`)
-                .join("");
+            const previewEl = document.getElementById("imagePreview");
+            previewEl.innerHTML = "";
+            selectedImages.forEach((src, i) => {
+                const item = document.createElement("div");
+                item.className = "preview-item";
+                const img = document.createElement("img");
+                img.src = src;
+                const closeBtn = document.createElement("span");
+                closeBtn.textContent = "×";
+                closeBtn.addEventListener("click", () => removeImage(i));
+                item.appendChild(img);
+                item.appendChild(closeBtn);
+                previewEl.appendChild(item);
+            });
         }
 
         async function handleWeatherIfNeeded(assistantForTurn, msg) {
@@ -898,7 +948,7 @@
             const targetLoc = detectedLoc || savedUserLocation;
             if (!targetLoc) {
                 setAssistantStatus(assistantForTurn, "responding");
-                const askLocReply = "What city or ZIP code should I check the weather for?";
+                const askLocReply = "What city or ZIP code should I check the weather for? 📍🌤️";
                 appendBotMessage(assistantForTurn, formatReply(askLocReply), [{ label: "Weather location prompt" }]);
                 conversationHistory.push({ role: "assistant", content: askLocReply });
                 speakAssistantReply(assistantForTurn, askLocReply);
@@ -909,14 +959,14 @@
             try {
                 const weatherResult = await fetchWeatherForLocation(targetLoc);
                 setAssistantStatus(assistantForTurn, "responding");
-                const reply = weatherResult ? weatherResult.summary : `Couldn't find "${targetLoc}"—try a city and state or ZIP code.`;
+                const reply = weatherResult ? weatherResult.summary : `Couldn't find "${targetLoc}"—try a city and state or ZIP code! 🔍📍`;
                 appendBotMessage(assistantForTurn, formatReply(reply), [{ title: "Open-Meteo Weather API", url: "https://open-meteo.com/" }]);
                 conversationHistory.push({ role: "assistant", content: reply });
                 speakAssistantReply(assistantForTurn, reply);
                 return true;
             } catch (_) {
                 setAssistantStatus(assistantForTurn, "responding");
-                const errReply = `Couldn't fetch weather for "${targetLoc}" right now—try again in a moment.`;
+                const errReply = `Couldn't fetch weather for "${targetLoc}" right now—try again in a moment! ⛈️`;
                 appendBotMessage(assistantForTurn, formatReply(errReply), [{ label: "Open-Meteo Weather API" }]);
                 conversationHistory.push({ role: "assistant", content: errReply });
                 speakAssistantReply(assistantForTurn, errReply);
@@ -1010,7 +1060,7 @@
 
             if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
                 setAssistantStatus("Oliver", "responding");
-                const oliverLine = "I cannot make images right now, but my friend Chibs can! Transferring you now.";
+                const oliverLine = "I cannot make images right now, but my friend Chibs can! 🎨 Transferring you now! 🔄";
                 appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
                 conversationHistory.push({ role: "assistant", content: oliverLine });
                 speakAssistantReply("Oliver", oliverLine);
@@ -1031,7 +1081,7 @@
 
             if (currentAssistant === "Chibs" && msg && shouldTransferFromChibsToOliver(msg)) {
                 setAssistantStatus("Chibs", "responding");
-                const chibsLine = "I cannot do your request because it is out of my expertise. Please add more details before I transfer you.";
+                const chibsLine = "I cannot do your request because it is out of my expertise. Please add more details before I transfer you. 💻🔄";
                 appendBotMessage("Chibs", formatReply(chibsLine), [{ label: "Chibs electronics help handoff" }]);
                 conversationHistory.push({ role: "assistant", content: chibsLine });
                 speakAssistantReply("Chibs", chibsLine);
@@ -1057,16 +1107,22 @@
             await requestAssistantCompletion(currentAssistant);
         }
 
-        window.selectAssistant = selectAssistant;
-        window.toggleFace = toggleFace;
-        window.toggleAudio = toggleAudio;
-        window.toggleCaptions = toggleCaptions;
-        window.backToAssistantPicker = backToAssistantPicker;
-        window.handleImageSelect = handleImageSelect;
-        window.removeImage = removeImage;
-        window.sendMessage = sendMessage;
-        window.openSourcesModal = openSourcesModal;
-        window.closeSourcesModal = closeSourcesModal;
+        document.getElementById("toggleFaceBtn")?.addEventListener("click", toggleFace);
+        document.getElementById("toggleAudioBtn")?.addEventListener("click", toggleAudio);
+        document.getElementById("toggleCaptionsBtn")?.addEventListener("click", toggleCaptions);
+        document.getElementById("switchAgentBtn")?.addEventListener("click", backToAssistantPicker);
+        document.getElementById("userMessage")?.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") sendMessage();
+        });
+        document.getElementById("imageInput")?.addEventListener("change", handleImageSelect);
+        document.getElementById("uploadImageBtn")?.addEventListener("click", () => {
+            document.getElementById("imageInput")?.click();
+        });
+        document.getElementById("sendMsgBtn")?.addEventListener("click", sendMessage);
+        document.getElementById("sourcesModalBackdrop")?.addEventListener("click", (event) => {
+            if (event.target.id === "sourcesModalBackdrop") closeSourcesModal();
+        });
+        document.getElementById("closeSourcesBtn")?.addEventListener("click", closeSourcesModal);
     </script>
 </body>
 </html>
