@@ -577,7 +577,7 @@
                 </div>
                 <div class="header-controls">
                     <button type="button" class="mini-toggle-btn" id="toggleFaceBtn" onclick="toggleFace()">Face: OFF 🙈 (Enable)</button>
-                    <button type="button" class="mini-toggle-btn" id="toggleAudioBtn" onclick="toggleAudio()">Audio: ON 🔊 (Disable)</button>
+                    <button type="button" class="mini-toggle-btn" id="toggleAudioBtn" onclick="toggleAudio()">Audio: OFF 🔇 (Enable)</button>
                     <button type="button" class="mini-toggle-btn" id="toggleCaptionsBtn" onclick="toggleCaptions()">Captions: OFF 💬 (Enable)</button>
                     <button type="button" class="mini-toggle-btn" onclick="backToAssistantPicker()">Switch ⇄</button>
                 </div>
@@ -628,7 +628,7 @@
         let replySourcesStore = [];
 
         let faceEnabled = false;
-        let audioEnabled = true;
+        let audioEnabled = false;
         let captionsEnabled = false;
         let talkSafetyTimer = null;
         let isSpeakingNow = false;
