@@ -351,7 +351,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Five Acres AI 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v18 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v20 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -407,233 +407,13 @@
     </div>
 
     <script>
-        let __uiFaceEnabled = false;
-        let __uiAudioEnabled = false;
-        let __uiCaptionsEnabled = false;
-        let __uiCurrentAgent = "Oliver";
-
-        function __syncUiButtonsFallback() {
-            if (__uiFaceEnabled) __uiCaptionsEnabled = true;
-            const container = document.getElementById("main-container");
-            if (container) container.classList.toggle("face-fullscreen", __uiFaceEnabled);
-
-            const faceStage = document.getElementById("faceStage");
-            const chatBox = document.getElementById("chatHistory");
-            const faceBtn = document.getElementById("toggleFaceBtn");
-            const audioBtn = document.getElementById("toggleAudioBtn");
-            const capBtn = document.getElementById("toggleCaptionsBtn");
-            const capBox = document.getElementById("liveCaptionBox");
-            const sideCapBox = document.getElementById("sideCaptionBox");
-
-            if (faceStage) faceStage.style.display = __uiFaceEnabled ? "flex" : "none";
-            if (chatBox) chatBox.style.display = __uiFaceEnabled ? "none" : "block";
-            if (faceBtn) {
-                faceBtn.textContent = __uiFaceEnabled ? "Face: ON 😊 (Disable)" : "Face: OFF 🙈 (Enable)";
-                faceBtn.className = __uiFaceEnabled ? "mini-toggle-btn active" : "mini-toggle-btn muted";
-            }
-            if (audioBtn) {
-                audioBtn.textContent = __uiAudioEnabled ? "Audio: ON 🔊 (Disable)" : "Audio: OFF 🔇 (Enable)";
-                audioBtn.className = __uiAudioEnabled ? "mini-toggle-btn active" : "mini-toggle-btn muted";
-            }
-            if (capBtn) {
-                capBtn.textContent = __uiCaptionsEnabled ? "Captions: ON 💬 (Disable)" : "Captions: OFF 💬 (Enable)";
-                capBtn.className = __uiCaptionsEnabled ? "mini-toggle-btn active" : "mini-toggle-btn";
-            }
-            if (sideCapBox) sideCapBox.style.display = __uiCaptionsEnabled ? "block" : "none";
-            if (capBox) capBox.style.display = (!__uiFaceEnabled && __uiCaptionsEnabled) ? "block" : "none";
-        }
-
-        function __fallbackSendMessage() {
-            const input = document.getElementById("userMessage");
-            const chatBox = document.getElementById("chatHistory");
-            if (!input || !chatBox) return;
-            const msg = input.value.trim();
-            if (!msg) return;
-
-            const safeMsg = msg.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            chatBox.innerHTML += `<div class='msg-block user-msg-block'><strong>You:</strong> ${safeMsg}</div>`;
-            input.value = "";
-
-            const reply = `Hey there! 😊 I received "${safeMsg}" while warming up the chat link—try sending again in a second or check your /api/chat route! 🚀`;
-            chatBox.innerHTML += `<div class='msg-block'><strong>${__uiCurrentAgent}:</strong> ${reply}</div>`;
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            if (__uiCaptionsEnabled) {
-                const capText = `<strong>${__uiCurrentAgent} Captions:</strong> ${reply}`;
-                const sideCapBox = document.getElementById("sideCaptionBox");
-                const capBox = document.getElementById("liveCaptionBox");
-                if (sideCapBox) sideCapBox.innerHTML = capText;
-                if (capBox && !__uiFaceEnabled) {
-                    capBox.style.display = "block";
-                    capBox.innerHTML = capText;
-                }
-            }
-        }
-
-        function enterFiveAcresAI() {
-            const statusEl = document.getElementById("entryStatus");
-            let token = "";
-            try {
-                if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
-                    token = String(window.grecaptcha.getResponse() || "").trim();
-                }
-            } catch (_) {}
-
-            const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
-            if (!token && !isLocalHost) {
-                alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
-                if (statusEl) statusEl.textContent = "UI v18 ready";
-                return;
-            }
-
-            if (statusEl) statusEl.textContent = "UI v18 ready";
-            document.getElementById("security-panel").style.display = "none";
-            document.getElementById("assistant-panel").style.display = "flex";
-        }
-
-        function fallbackOpenChat(name) {
-            __uiCurrentAgent = name;
-            document.getElementById("assistant-panel").style.display = "none";
-            document.getElementById("chat-panel").style.display = "flex";
-            __syncUiButtonsFallback();
-            const label = document.getElementById("activeAgentLabel");
-            if (label) {
-                label.textContent = name === "Oliver" ? "Oliver (Electronics & Weather) 💻" : "Chibs (Everyday, Shopping & Images) 🎨";
-            }
-            const history = document.getElementById("chatHistory");
-            if (history && !history.innerHTML.trim()) {
-                const greeting = name === "Oliver"
-                    ? "Hello, I am Oliver on Five Acres AI! 💻 Tell me your device's make and model and any issues—or ask for the weather! 🌤️ (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                    : "Hello, I am Chibs on Five Acres AI! 🎨 I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). 💻 (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
-                history.innerHTML = `<div class='msg-block'><strong>${name}:</strong> ${greeting}</div>`;
-            }
-        }
-
-        window.selectAssistant = function (name) {
-            __uiCurrentAgent = name;
-            if (typeof window.__fiveAcresSelectAssistant === "function") {
-                window.__fiveAcresSelectAssistant(name);
-            } else {
-                fallbackOpenChat(name);
-            }
-        };
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const enterBtn = document.getElementById("enterSupportBtn");
-            if (enterBtn) enterBtn.addEventListener("click", enterFiveAcresAI);
-
-            const oliverBtn = document.getElementById("pickOliverBtn");
-            if (oliverBtn) oliverBtn.addEventListener("click", () => window.selectAssistant("Oliver"));
-
-            const chibsBtn = document.getElementById("pickChibsBtn");
-            if (chibsBtn) chibsBtn.addEventListener("click", () => window.selectAssistant("Chibs"));
-
-            const faceBtn = document.getElementById("toggleFaceBtn");
-            if (faceBtn) {
-                faceBtn.addEventListener("click", () => {
-                    if (typeof window.__fiveAcresToggleFace === "function") {
-                        window.__fiveAcresToggleFace();
-                    } else {
-                        __uiFaceEnabled = !__uiFaceEnabled;
-                        __syncUiButtonsFallback();
-                    }
-                });
-            }
-
-            const audioBtn = document.getElementById("toggleAudioBtn");
-            if (audioBtn) {
-                audioBtn.addEventListener("click", () => {
-                    if (typeof window.__fiveAcresToggleAudio === "function") {
-                        window.__fiveAcresToggleAudio();
-                    } else {
-                        __uiAudioEnabled = !__uiAudioEnabled;
-                        __syncUiButtonsFallback();
-                    }
-                });
-            }
-
-            const capBtn = document.getElementById("toggleCaptionsBtn");
-            if (capBtn) {
-                capBtn.addEventListener("click", () => {
-                    if (typeof window.__fiveAcresToggleCaptions === "function") {
-                        window.__fiveAcresToggleCaptions();
-                    } else {
-                        __uiCaptionsEnabled = !__uiCaptionsEnabled;
-                        __syncUiButtonsFallback();
-                    }
-                });
-            }
-
-            const switchBtn = document.getElementById("switchAgentBtn");
-            if (switchBtn) {
-                switchBtn.addEventListener("click", () => {
-                    if (typeof window.__fiveAcresSwitchAgent === "function") {
-                        window.__fiveAcresSwitchAgent();
-                    } else {
-                        document.getElementById("chat-panel").style.display = "none";
-                        document.getElementById("assistant-panel").style.display = "flex";
-                    }
-                });
-            }
-
-            const uploadBtn = document.getElementById("uploadImageBtn");
-            if (uploadBtn) {
-                uploadBtn.addEventListener("click", () => {
-                    document.getElementById("imageInput")?.click();
-                });
-            }
-
-            const sendBtn = document.getElementById("sendMsgBtn");
-            if (sendBtn) {
-                sendBtn.addEventListener("click", () => {
-                    if (typeof window.__fiveAcresSendMessage === "function") {
-                        window.__fiveAcresSendMessage();
-                    } else {
-                        __fallbackSendMessage();
-                    }
-                });
-            }
-
-            const msgInput = document.getElementById("userMessage");
-            if (msgInput) {
-                msgInput.addEventListener("keydown", (event) => {
-                    if (event.key === "Enter") {
-                        if (typeof window.__fiveAcresSendMessage === "function") {
-                            window.__fiveAcresSendMessage();
-                        } else {
-                            __fallbackSendMessage();
-                        }
-                    }
-                });
-            }
-
-            const backdrop = document.getElementById("sourcesModalBackdrop");
-            if (backdrop) {
-                backdrop.addEventListener("click", (event) => {
-                    if (event.target.id === "sourcesModalBackdrop") {
-                        backdrop.style.display = "none";
-                    }
-                });
-            }
-
-            const closeSources = document.getElementById("closeSourcesBtn");
-            if (closeSources) {
-                closeSources.addEventListener("click", () => {
-                    const b = document.getElementById("sourcesModalBackdrop");
-                    if (b) b.style.display = "none";
-                });
-            }
-        });
-    </script>
-
-    <script type="module">
-        import { FAST_CONFIG, buildFastSystemPrompt, fetchFastCompletion } from "./chat.js";
-
         const RATE_LIMIT_RETRY_MSG = "I'm sorry, but we had an error. We will try again, but wait a moment. ⏳";
         const RATE_LIMIT_INTERVAL_MS = 10000;
-        const REQUEST_TIMEOUT_MS = FAST_CONFIG.timeoutMs;
-
+        const REQUEST_TIMEOUT_MS = 25000;
         const MAX_IMAGES = 10;
+        const MAX_HISTORY_TURNS = 8;
+        const STATUS_BUBBLE_ID = "liveAssistantStatusBubble";
+
         let currentAssistant = "";
         let conversationHistory = [];
         let transferPending = false;
@@ -650,7 +430,34 @@
         let rateLimitRetryTimer = null;
         let rateLimitNoticeShown = false;
 
-        const STATUS_BUBBLE_ID = "liveAssistantStatusBubble";
+        function trimHistoryForSpeed(historyList) {
+            if (!Array.isArray(historyList) || historyList.length === 0) return [];
+            const systemMsg = historyList[0]?.role === "system" ? [historyList[0]] : [];
+            const recent = historyList.slice(systemMsg.length).slice(-MAX_HISTORY_TURNS);
+            return [...systemMsg, ...recent];
+        }
+
+        function buildFastSystemPrompt(name, userLoc = "") {
+            const locNote = userLoc ? ` The user's location is ${userLoc}.` : "";
+            const emojiRule = " Include friendly emojis in your responses unless the user explicitly tells you not to use emojis.";
+            if (name === "Oliver") {
+                return `You are Oliver, an assistant inside Five Acres AI.${locNote}${emojiRule} You help with electronics troubleshooting and weather. Simply mentioning the words "technology" or "electronics" does NOT trigger a transfer. Only if the user asks about unrelated non-electronics/non-weather everyday topics OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Give clear, complete, and helpful answers.`;
+            }
+            return `You are Chibs, an assistant inside Five Acres AI.${locNote}${emojiRule} You help with everyday topics, shopping for electronics, and creating images. You cannot troubleshoot, fix, or help with electronics—that is for Oliver. Simply mentioning the words "technology", "electronics", or shopping for electronics does NOT trigger a transfer. Only if asked for electronics help/repair/setup OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Give clear, complete, and helpful answers.`;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function formatReply(text) {
+            const safe = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+            return safe.split(/\r?\n/).map((line, index, arr) => {
+                const bulletMatch = line.match(/^\s*[\*\-]\s+(.*)$/);
+                if (bulletMatch) return `<span class="ai-bullet">• ${bulletMatch[1]}</span>`;
+                return index < arr.length - 1 ? `${line}<br>` : line;
+            }).join("");
+        }
 
         function setAssistantStatus(assistantName, phase) {
             const chatBox = document.getElementById("chatHistory");
@@ -730,9 +537,11 @@
 
             const placeLabel = [place.name, place.admin1, place.country].filter(Boolean).join(", ");
             const condition = weatherCodeToText(cur.weather_code);
-            const summary = `Current weather for **${placeLabel}**: **${condition}**, **${Math.round(cur.temperature_2m)}°F** 🌡️ (feels like ${Math.round(cur.apparent_temperature)}°F), humidity ${cur.relative_humidity_2m}% 💧, wind ${Math.round(cur.wind_speed_10m)} mph 💨.`;
-
-            return { placeLabel, summary, sourceUrl: "https://open-meteo.com/" };
+            return {
+                placeLabel,
+                summary: `Current weather for **${placeLabel}**: **${condition}**, **${Math.round(cur.temperature_2m)}°F** 🌡️ (feels like ${Math.round(cur.apparent_temperature)}°F), humidity ${cur.relative_humidity_2m}% 💧, wind ${Math.round(cur.wind_speed_10m)} mph 💨.`,
+                sourceUrl: "https://open-meteo.com/"
+            };
         }
 
         function clearRateLimitRetry() {
@@ -782,29 +591,6 @@
             }
             if (sideCapBox) sideCapBox.style.display = captionsEnabled ? "block" : "none";
             if (capBox) capBox.style.display = (!faceEnabled && captionsEnabled) ? "block" : "none";
-        }
-
-        function toggleFace() {
-            faceEnabled = !faceEnabled;
-            setTalkingState(faceEnabled && isSpeakingNow);
-            syncControlButtons();
-        }
-
-        function toggleAudio() {
-            audioEnabled = !audioEnabled;
-            if (!audioEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
-            if (!audioEnabled) stopSpeakingAnimation();
-            syncControlButtons();
-        }
-
-        function toggleCaptions() {
-            if (faceEnabled && captionsEnabled) {
-                captionsEnabled = true;
-                syncControlButtons();
-                return;
-            }
-            captionsEnabled = !captionsEnabled;
-            syncControlButtons();
         }
 
         function setTalkingState(isTalking) {
@@ -862,17 +648,27 @@
             talkSafetyTimer = setTimeout(() => stopSpeakingAnimation(), fallbackMs);
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        function toggleFace() {
+            faceEnabled = !faceEnabled;
+            setTalkingState(faceEnabled && isSpeakingNow);
+            syncControlButtons();
         }
 
-        function formatReply(text) {
-            const safe = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-            return safe.split(/\r?\n/).map((line, index, arr) => {
-                const bulletMatch = line.match(/^\s*[\*\-]\s+(.*)$/);
-                if (bulletMatch) return `<span class="ai-bullet">• ${bulletMatch[1]}</span>`;
-                return index < arr.length - 1 ? `${line}<br>` : line;
-            }).join("");
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            if (!audioEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+            if (!audioEnabled) stopSpeakingAnimation();
+            syncControlButtons();
+        }
+
+        function toggleCaptions() {
+            if (faceEnabled && captionsEnabled) {
+                captionsEnabled = true;
+                syncControlButtons();
+                return;
+            }
+            captionsEnabled = !captionsEnabled;
+            syncControlButtons();
         }
 
         function updateActiveAgentUI(name) {
@@ -905,6 +701,21 @@
             return found;
         }
 
+        function openSourcesModal(sourceId) {
+            const listEl = document.getElementById("sourcesList");
+            const items = replySourcesStore[sourceId] || [];
+            listEl.innerHTML = items.length === 0
+                ? "<li>No specific sources listed for this message.</li>"
+                : items.map((item) => item.url
+                    ? `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title || item.url)}</a></li>`
+                    : `<li>${escapeHtml(item.label || "AI response")}</li>`).join("");
+            document.getElementById("sourcesModalBackdrop").style.display = "flex";
+        }
+
+        function closeSourcesModal() {
+            document.getElementById("sourcesModalBackdrop").style.display = "none";
+        }
+
         function appendBotMessage(assistantName, htmlBody, sources = []) {
             setAssistantStatus("", "");
             const chatBox = document.getElementById("chatHistory");
@@ -921,21 +732,6 @@
             block.appendChild(btn);
             chatBox.appendChild(block);
             chatBox.scrollTop = chatBox.scrollHeight;
-        }
-
-        function openSourcesModal(sourceId) {
-            const listEl = document.getElementById("sourcesList");
-            const items = replySourcesStore[sourceId] || [];
-            listEl.innerHTML = items.length === 0
-                ? "<li>No specific sources listed for this message.</li>"
-                : items.map((item) => item.url
-                    ? `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title || item.url)}</a></li>`
-                    : `<li>${escapeHtml(item.label || "AI response")}</li>`).join("");
-            document.getElementById("sourcesModalBackdrop").style.display = "flex";
-        }
-
-        function closeSourcesModal() {
-            document.getElementById("sourcesModalBackdrop").style.display = "none";
         }
 
         function wantsImageEditingOrMerging(text) {
@@ -983,6 +779,7 @@
             setAssistantStatus("Chibs", "thinking");
             const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
             let finalUrl = fallbackDataUrl;
+            let backupUrl = fallbackDataUrl;
 
             try {
                 const controller = new AbortController();
@@ -996,40 +793,15 @@
                 clearTimeout(timer);
                 const imgData = await res.json();
                 if (imgData?.imageUrl) finalUrl = imgData.imageUrl;
+                if (imgData?.backupUrl) backupUrl = imgData.backupUrl;
             } catch (_) {}
 
             setAssistantStatus("Chibs", "responding");
             const replyText = `Here is the image I created for "${cleanPrompt}"! 🎨🐾`;
-            const htmlBody = `${formatReply(replyText)}<br><img src="${escapeHtml(finalUrl)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img" onerror="this.onerror=null;this.src='${fallbackDataUrl}';">`;
+            const htmlBody = `${formatReply(replyText)}<br><img src="${escapeHtml(finalUrl)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img" onerror="if(this.src!=='${escapeHtml(backupUrl)}'){this.src='${escapeHtml(backupUrl)}';}else{this.onerror=null;this.src='${fallbackDataUrl}';}">`;
             appendBotMessage("Chibs", htmlBody, [{ label: "Chibs Studio" }]);
             conversationHistory.push({ role: "assistant", content: replyText });
             speakAssistantReply("Chibs", replyText);
-        }
-
-        function selectAssistant(name) {
-            clearRateLimitRetry();
-            setAssistantStatus("", "");
-            currentAssistant = name;
-            transferPending = false;
-            targetAssistant = "";
-            selectedImages = [];
-            renderPreviews();
-            updateActiveAgentUI(name);
-            syncControlButtons();
-
-            document.getElementById("assistant-panel").style.display = "none";
-            document.getElementById("chat-panel").style.display = "flex";
-
-            conversationHistory = [{ role: "system", content: buildFastSystemPrompt(name, savedUserLocation) }];
-
-            const greeting = name === "Oliver"
-                ? "Hello, I am Oliver on Five Acres AI! 💻 Tell me your device's make and model and any issues—or ask for the weather! 🌤️ (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
-                : "Hello, I am Chibs on Five Acres AI! 🎨 I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). 💻 (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
-
-            document.getElementById("chatHistory").innerHTML = "";
-            appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres AI` }]);
-            conversationHistory.push({ role: "assistant", content: greeting });
-            speakAssistantReply(name, greeting);
         }
 
         function compressImage(file) {
@@ -1061,19 +833,6 @@
             });
         }
 
-        async function handleImageSelect(event) {
-            const files = Array.from(event.target.files);
-            if (selectedImages.length + files.length > MAX_IMAGES) {
-                alert(`You can only submit up to ${MAX_IMAGES} images at a time! 🖼️`);
-            }
-            const allowed = files.slice(0, MAX_IMAGES - selectedImages.length);
-            for (const file of allowed) {
-                selectedImages.push(await compressImage(file));
-            }
-            event.target.value = "";
-            renderPreviews();
-        }
-
         function removeImage(index) {
             selectedImages.splice(index, 1);
             renderPreviews();
@@ -1095,6 +854,47 @@
                 previewEl.appendChild(item);
             });
         }
+
+        async function handleImageSelect(event) {
+            const files = Array.from(event.target.files || []);
+            if (selectedImages.length + files.length > MAX_IMAGES) {
+                alert(`You can only submit up to ${MAX_IMAGES} images at a time! 🖼️`);
+            }
+            const allowed = files.slice(0, MAX_IMAGES - selectedImages.length);
+            for (const file of allowed) {
+                selectedImages.push(await compressImage(file));
+            }
+            event.target.value = "";
+            renderPreviews();
+        }
+
+        function selectAssistant(name) {
+            clearRateLimitRetry();
+            setAssistantStatus("", "");
+            currentAssistant = name;
+            transferPending = false;
+            targetAssistant = "";
+            selectedImages = [];
+            renderPreviews();
+            updateActiveAgentUI(name);
+            syncControlButtons();
+
+            document.getElementById("assistant-panel").style.display = "none";
+            document.getElementById("chat-panel").style.display = "flex";
+
+            conversationHistory = [{ role: "system", content: buildFastSystemPrompt(name, savedUserLocation) }];
+
+            const greeting = name === "Oliver"
+                ? "Hello, I am Oliver on Five Acres AI! 💻 Tell me your device's make and model and any issues—or ask for the weather! 🌤️ (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
+                : "Hello, I am Chibs on Five Acres AI! 🎨 I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). 💻 (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
+
+            document.getElementById("chatHistory").innerHTML = "";
+            appendBotMessage(name, formatReply(greeting), [{ label: `${name} greeting — Five Acres AI` }]);
+            conversationHistory.push({ role: "assistant", content: greeting });
+            speakAssistantReply(name, greeting);
+        }
+
+        window.selectAssistant = selectAssistant;
 
         async function handleWeatherIfNeeded(assistantForTurn, msg) {
             if (!msg) return false;
@@ -1142,9 +942,24 @@
             const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
             try {
-                const { response, data } = await fetchFastCompletion(conversationHistory, controller.signal);
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        messages: trimHistoryForSpeed(conversationHistory)
+                    }),
+                    signal: controller.signal
+                });
                 clearTimeout(timeoutId);
                 setAssistantStatus(assistantForTurn, "responding");
+
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = rawText ? JSON.parse(rawText) : {};
+                } catch (_) {
+                    data = { error: { message: rawText || `HTTP ${response.status} non-JSON response` } };
+                }
 
                 if (!response.ok || !data.choices || !data.choices[0]) {
                     const errMsg = data.error?.message || data.error || `HTTP ${response.status} — No response from AI.`;
@@ -1191,6 +1006,10 @@
             const input = document.getElementById("userMessage");
             const msg = input.value.trim();
             if (!msg && selectedImages.length === 0) return;
+
+            if (!currentAssistant) {
+                selectAssistant("Chibs");
+            }
 
             clearRateLimitRetry();
             const detectedLoc = extractLocationFromText(msg);
@@ -1267,13 +1086,48 @@
             await requestAssistantCompletion(currentAssistant);
         }
 
-        window.__fiveAcresSelectAssistant = selectAssistant;
-        window.__fiveAcresToggleFace = toggleFace;
-        window.__fiveAcresToggleAudio = toggleAudio;
-        window.__fiveAcresToggleCaptions = toggleCaptions;
-        window.__fiveAcresSwitchAgent = backToAssistantPicker;
-        window.__fiveAcresSendMessage = sendMessage;
-        document.getElementById("imageInput")?.addEventListener("change", handleImageSelect);
+        function enterFiveAcresAI() {
+            const statusEl = document.getElementById("entryStatus");
+            let token = "";
+            try {
+                if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
+                    token = String(window.grecaptcha.getResponse() || "").trim();
+                }
+            } catch (_) {}
+
+            const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+            if (!token && !isLocalHost) {
+                alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
+                if (statusEl) statusEl.textContent = "UI v20 ready";
+                return;
+            }
+
+            if (statusEl) statusEl.textContent = "UI v20 ready";
+            document.getElementById("security-panel").style.display = "none";
+            document.getElementById("assistant-panel").style.display = "flex";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("enterSupportBtn")?.addEventListener("click", enterFiveAcresAI);
+            document.getElementById("pickOliverBtn")?.addEventListener("click", () => selectAssistant("Oliver"));
+            document.getElementById("pickChibsBtn")?.addEventListener("click", () => selectAssistant("Chibs"));
+            document.getElementById("toggleFaceBtn")?.addEventListener("click", toggleFace);
+            document.getElementById("toggleAudioBtn")?.addEventListener("click", toggleAudio);
+            document.getElementById("toggleCaptionsBtn")?.addEventListener("click", toggleCaptions);
+            document.getElementById("switchAgentBtn")?.addEventListener("click", backToAssistantPicker);
+            document.getElementById("userMessage")?.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") sendMessage();
+            });
+            document.getElementById("imageInput")?.addEventListener("change", handleImageSelect);
+            document.getElementById("uploadImageBtn")?.addEventListener("click", () => {
+                document.getElementById("imageInput")?.click();
+            });
+            document.getElementById("sendMsgBtn")?.addEventListener("click", sendMessage);
+            document.getElementById("sourcesModalBackdrop")?.addEventListener("click", (event) => {
+                if (event.target.id === "sourcesModalBackdrop") closeSourcesModal();
+            });
+            document.getElementById("closeSourcesBtn")?.addEventListener("click", closeSourcesModal);
+        });
     </script>
 </body>
 </html>
