@@ -586,7 +586,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Five Acres AI 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v12 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v14 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -812,13 +812,13 @@
             if (!token) {
                 alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
                 if (statusEl) {
-                    statusEl.textContent = "UI v12 ready";
+                    statusEl.textContent = "UI v14 ready";
                 }
                 return false;
             }
 
             if (statusEl) {
-                statusEl.textContent = "UI v12 ready";
+                statusEl.textContent = "UI v14 ready";
             }
             const secPanel = document.getElementById("security-panel");
             const astPanel = document.getElementById("assistant-panel");
@@ -1139,11 +1139,9 @@
 
         function shouldTransferFromChibsToOliver(text) {
             if (!text) return false;
-            // Explicitly asking for Oliver or asking for electronics help/troubleshooting/repair/setup
             if (/\b(speak to|talk to|switch to|transfer to|get me)\s+oliver\b/i.test(text)) {
                 return true;
             }
-            // Do NOT transfer just for mentioning the words "technology" or "electronics" or shopping for electronics
             const isShoppingForElectronics = /\b(shop|shopping|buy|buying|price|prices|deal|deals|recommendation|recommendations|compare|looking for|gift)\b.*\b(electronics?|tech|technology|laptop|phone|tablet|tv|camera|headphones|console)\b|\b(electronics?|tech|technology)\s+(shop|shopping|deals|prices|recommendations)\b/i.test(text);
             if (isShoppingForElectronics) {
                 return false;
