@@ -351,7 +351,7 @@
             <p class="subtitle">Complete the check below to chat with Oliver or Chibs.</p>
             <div class="g-recaptcha" data-sitekey="6LdT3h0tAAAAABFJS441bhcGpEeckL9HCMLhcVs7" data-type="image"></div>
             <button type="button" id="enterSupportBtn">Enter Five Acres AI 🚀</button>
-            <div class="tiny-status" id="entryStatus">UI v17 ready</div>
+            <div class="tiny-status" id="entryStatus">UI v18 ready</div>
         </div>
 
         <div class="panel" id="assistant-panel" style="display: none;">
@@ -407,6 +407,69 @@
     </div>
 
     <script>
+        let __uiFaceEnabled = false;
+        let __uiAudioEnabled = false;
+        let __uiCaptionsEnabled = false;
+        let __uiCurrentAgent = "Oliver";
+
+        function __syncUiButtonsFallback() {
+            if (__uiFaceEnabled) __uiCaptionsEnabled = true;
+            const container = document.getElementById("main-container");
+            if (container) container.classList.toggle("face-fullscreen", __uiFaceEnabled);
+
+            const faceStage = document.getElementById("faceStage");
+            const chatBox = document.getElementById("chatHistory");
+            const faceBtn = document.getElementById("toggleFaceBtn");
+            const audioBtn = document.getElementById("toggleAudioBtn");
+            const capBtn = document.getElementById("toggleCaptionsBtn");
+            const capBox = document.getElementById("liveCaptionBox");
+            const sideCapBox = document.getElementById("sideCaptionBox");
+
+            if (faceStage) faceStage.style.display = __uiFaceEnabled ? "flex" : "none";
+            if (chatBox) chatBox.style.display = __uiFaceEnabled ? "none" : "block";
+            if (faceBtn) {
+                faceBtn.textContent = __uiFaceEnabled ? "Face: ON 😊 (Disable)" : "Face: OFF 🙈 (Enable)";
+                faceBtn.className = __uiFaceEnabled ? "mini-toggle-btn active" : "mini-toggle-btn muted";
+            }
+            if (audioBtn) {
+                audioBtn.textContent = __uiAudioEnabled ? "Audio: ON 🔊 (Disable)" : "Audio: OFF 🔇 (Enable)";
+                audioBtn.className = __uiAudioEnabled ? "mini-toggle-btn active" : "mini-toggle-btn muted";
+            }
+            if (capBtn) {
+                capBtn.textContent = __uiCaptionsEnabled ? "Captions: ON 💬 (Disable)" : "Captions: OFF 💬 (Enable)";
+                capBtn.className = __uiCaptionsEnabled ? "mini-toggle-btn active" : "mini-toggle-btn";
+            }
+            if (sideCapBox) sideCapBox.style.display = __uiCaptionsEnabled ? "block" : "none";
+            if (capBox) capBox.style.display = (!__uiFaceEnabled && __uiCaptionsEnabled) ? "block" : "none";
+        }
+
+        function __fallbackSendMessage() {
+            const input = document.getElementById("userMessage");
+            const chatBox = document.getElementById("chatHistory");
+            if (!input || !chatBox) return;
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const safeMsg = msg.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            chatBox.innerHTML += `<div class='msg-block user-msg-block'><strong>You:</strong> ${safeMsg}</div>`;
+            input.value = "";
+
+            const reply = `Hey there! 😊 I received "${safeMsg}" while warming up the chat link—try sending again in a second or check your /api/chat route! 🚀`;
+            chatBox.innerHTML += `<div class='msg-block'><strong>${__uiCurrentAgent}:</strong> ${reply}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            if (__uiCaptionsEnabled) {
+                const capText = `<strong>${__uiCurrentAgent} Captions:</strong> ${reply}`;
+                const sideCapBox = document.getElementById("sideCaptionBox");
+                const capBox = document.getElementById("liveCaptionBox");
+                if (sideCapBox) sideCapBox.innerHTML = capText;
+                if (capBox && !__uiFaceEnabled) {
+                    capBox.style.display = "block";
+                    capBox.innerHTML = capText;
+                }
+            }
+        }
+
         function enterFiveAcresAI() {
             const statusEl = document.getElementById("entryStatus");
             let token = "";
@@ -419,18 +482,20 @@
             const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
             if (!token && !isLocalHost) {
                 alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
-                if (statusEl) statusEl.textContent = "UI v17 ready";
+                if (statusEl) statusEl.textContent = "UI v18 ready";
                 return;
             }
 
-            if (statusEl) statusEl.textContent = "UI v17 ready";
+            if (statusEl) statusEl.textContent = "UI v18 ready";
             document.getElementById("security-panel").style.display = "none";
             document.getElementById("assistant-panel").style.display = "flex";
         }
 
         function fallbackOpenChat(name) {
+            __uiCurrentAgent = name;
             document.getElementById("assistant-panel").style.display = "none";
             document.getElementById("chat-panel").style.display = "flex";
+            __syncUiButtonsFallback();
             const label = document.getElementById("activeAgentLabel");
             if (label) {
                 label.textContent = name === "Oliver" ? "Oliver (Electronics & Weather) 💻" : "Chibs (Everyday, Shopping & Images) 🎨";
@@ -445,6 +510,7 @@
         }
 
         window.selectAssistant = function (name) {
+            __uiCurrentAgent = name;
             if (typeof window.__fiveAcresSelectAssistant === "function") {
                 window.__fiveAcresSelectAssistant(name);
             } else {
@@ -461,6 +527,102 @@
 
             const chibsBtn = document.getElementById("pickChibsBtn");
             if (chibsBtn) chibsBtn.addEventListener("click", () => window.selectAssistant("Chibs"));
+
+            const faceBtn = document.getElementById("toggleFaceBtn");
+            if (faceBtn) {
+                faceBtn.addEventListener("click", () => {
+                    if (typeof window.__fiveAcresToggleFace === "function") {
+                        window.__fiveAcresToggleFace();
+                    } else {
+                        __uiFaceEnabled = !__uiFaceEnabled;
+                        __syncUiButtonsFallback();
+                    }
+                });
+            }
+
+            const audioBtn = document.getElementById("toggleAudioBtn");
+            if (audioBtn) {
+                audioBtn.addEventListener("click", () => {
+                    if (typeof window.__fiveAcresToggleAudio === "function") {
+                        window.__fiveAcresToggleAudio();
+                    } else {
+                        __uiAudioEnabled = !__uiAudioEnabled;
+                        __syncUiButtonsFallback();
+                    }
+                });
+            }
+
+            const capBtn = document.getElementById("toggleCaptionsBtn");
+            if (capBtn) {
+                capBtn.addEventListener("click", () => {
+                    if (typeof window.__fiveAcresToggleCaptions === "function") {
+                        window.__fiveAcresToggleCaptions();
+                    } else {
+                        __uiCaptionsEnabled = !__uiCaptionsEnabled;
+                        __syncUiButtonsFallback();
+                    }
+                });
+            }
+
+            const switchBtn = document.getElementById("switchAgentBtn");
+            if (switchBtn) {
+                switchBtn.addEventListener("click", () => {
+                    if (typeof window.__fiveAcresSwitchAgent === "function") {
+                        window.__fiveAcresSwitchAgent();
+                    } else {
+                        document.getElementById("chat-panel").style.display = "none";
+                        document.getElementById("assistant-panel").style.display = "flex";
+                    }
+                });
+            }
+
+            const uploadBtn = document.getElementById("uploadImageBtn");
+            if (uploadBtn) {
+                uploadBtn.addEventListener("click", () => {
+                    document.getElementById("imageInput")?.click();
+                });
+            }
+
+            const sendBtn = document.getElementById("sendMsgBtn");
+            if (sendBtn) {
+                sendBtn.addEventListener("click", () => {
+                    if (typeof window.__fiveAcresSendMessage === "function") {
+                        window.__fiveAcresSendMessage();
+                    } else {
+                        __fallbackSendMessage();
+                    }
+                });
+            }
+
+            const msgInput = document.getElementById("userMessage");
+            if (msgInput) {
+                msgInput.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter") {
+                        if (typeof window.__fiveAcresSendMessage === "function") {
+                            window.__fiveAcresSendMessage();
+                        } else {
+                            __fallbackSendMessage();
+                        }
+                    }
+                });
+            }
+
+            const backdrop = document.getElementById("sourcesModalBackdrop");
+            if (backdrop) {
+                backdrop.addEventListener("click", (event) => {
+                    if (event.target.id === "sourcesModalBackdrop") {
+                        backdrop.style.display = "none";
+                    }
+                });
+            }
+
+            const closeSources = document.getElementById("closeSourcesBtn");
+            if (closeSources) {
+                closeSources.addEventListener("click", () => {
+                    const b = document.getElementById("sourcesModalBackdrop");
+                    if (b) b.style.display = "none";
+                });
+            }
         });
     </script>
 
@@ -870,8 +1032,6 @@
             speakAssistantReply(name, greeting);
         }
 
-        window.__fiveAcresSelectAssistant = selectAssistant;
-
         function compressImage(file) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -1107,22 +1267,13 @@
             await requestAssistantCompletion(currentAssistant);
         }
 
-        document.getElementById("toggleFaceBtn")?.addEventListener("click", toggleFace);
-        document.getElementById("toggleAudioBtn")?.addEventListener("click", toggleAudio);
-        document.getElementById("toggleCaptionsBtn")?.addEventListener("click", toggleCaptions);
-        document.getElementById("switchAgentBtn")?.addEventListener("click", backToAssistantPicker);
-        document.getElementById("userMessage")?.addEventListener("keydown", (event) => {
-            if (event.key === "Enter") sendMessage();
-        });
+        window.__fiveAcresSelectAssistant = selectAssistant;
+        window.__fiveAcresToggleFace = toggleFace;
+        window.__fiveAcresToggleAudio = toggleAudio;
+        window.__fiveAcresToggleCaptions = toggleCaptions;
+        window.__fiveAcresSwitchAgent = backToAssistantPicker;
+        window.__fiveAcresSendMessage = sendMessage;
         document.getElementById("imageInput")?.addEventListener("change", handleImageSelect);
-        document.getElementById("uploadImageBtn")?.addEventListener("click", () => {
-            document.getElementById("imageInput")?.click();
-        });
-        document.getElementById("sendMsgBtn")?.addEventListener("click", sendMessage);
-        document.getElementById("sourcesModalBackdrop")?.addEventListener("click", (event) => {
-            if (event.target.id === "sourcesModalBackdrop") closeSourcesModal();
-        });
-        document.getElementById("closeSourcesBtn")?.addEventListener("click", closeSourcesModal);
     </script>
 </body>
 </html>
