@@ -62,30 +62,10 @@
             border: 1px solid rgba(148, 163, 184, 0.2);
         }
 
-        h1 {
-            margin: 0 0 8px 0;
-            font-size: 2em;
-            color: #38bdf8;
-        }
-
-        h3 {
-            margin: 0 0 10px 0;
-            font-size: 1.4em;
-            color: #f8fafc;
-        }
-
-        .subtitle {
-            color: #cbd5e1;
-            margin: 0 0 18px 0;
-            max-width: 360px;
-        }
-
-        .tiny-status {
-            color: #94a3b8;
-            font-size: 0.85em;
-            margin-top: 8px;
-            min-height: 20px;
-        }
+        h1 { margin: 0 0 8px 0; font-size: 2em; color: #38bdf8; }
+        h3 { margin: 0 0 10px 0; font-size: 1.4em; color: #f8fafc; }
+        .subtitle { color: #cbd5e1; margin: 0 0 18px 0; max-width: 360px; }
+        .tiny-status { color: #94a3b8; font-size: 0.85em; margin-top: 8px; min-height: 20px; }
 
         button {
             background: #2563eb;
@@ -99,37 +79,13 @@
             font-size: 0.95em;
             transition: transform 0.12s ease, background 0.15s ease;
         }
-
-        button:hover {
-            transform: translateY(-1px);
-            background: #3b82f6;
-        }
-
-        .chibs-btn {
-            background: #9333ea;
-        }
-
-        .chibs-btn:hover {
-            background: #a855f7;
-        }
-
-        .upload-btn {
-            background: #1e293b;
-            color: #e2e8f0;
-            border: 1px dashed #64748b;
-        }
-
-        .upload-btn:hover {
-            background: #334155;
-        }
-
-        .send-btn {
-            background: #16a34a;
-        }
-
-        .send-btn:hover {
-            background: #22c55e;
-        }
+        button:hover { transform: translateY(-1px); background: #3b82f6; }
+        .chibs-btn { background: #9333ea; }
+        .chibs-btn:hover { background: #a855f7; }
+        .upload-btn { background: #1e293b; color: #e2e8f0; border: 1px dashed #64748b; }
+        .upload-btn:hover { background: #334155; }
+        .send-btn { background: #16a34a; }
+        .send-btn:hover { background: #22c55e; }
 
         .sources-btn {
             background: #6d28d9;
@@ -140,10 +96,7 @@
             vertical-align: middle;
             display: inline-block;
         }
-
-        .sources-btn:hover {
-            background: #7c3aed;
-        }
+        .sources-btn:hover { background: #7c3aed; }
 
         .mini-toggle-btn {
             background: #1e293b;
@@ -154,31 +107,11 @@
             border-radius: 10px;
             margin: 0;
         }
+        .mini-toggle-btn:hover { background: #334155; }
+        .mini-toggle-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #7dd3fc; }
+        .mini-toggle-btn.muted { background: rgba(239, 68, 68, 0.18); border-color: #f87171; color: #fecaca; }
 
-        .mini-toggle-btn:hover {
-            background: #334155;
-        }
-
-        .mini-toggle-btn.active {
-            background: rgba(56, 189, 248, 0.2);
-            border-color: #38bdf8;
-            color: #7dd3fc;
-        }
-
-        .mini-toggle-btn.muted {
-            background: rgba(239, 68, 68, 0.18);
-            border-color: #f87171;
-            color: #fecaca;
-        }
-
-        .chat-panel {
-            flex: 2;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            min-height: 0;
-            height: 100%;
-        }
+        .chat-panel { flex: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; }
 
         .chat-header {
             display: flex;
@@ -195,18 +128,8 @@
             flex-shrink: 0;
         }
 
-        .agent-left {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .header-controls {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
+        .agent-left { display: inline-flex; align-items: center; gap: 10px; }
+        .header-controls { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
         #faceStage {
             display: none;
@@ -235,14 +158,6 @@
             transition: transform 0.14s ease, width 0.2s ease, height 0.2s ease;
         }
 
-        #main-container.face-fullscreen #smileyFace,
-        :fullscreen #smileyFace,
-        :-webkit-full-screen #smileyFace {
-            width: 300px;
-            height: 300px;
-            box-shadow: 0 0 64px rgba(250, 204, 21, 0.85);
-        }
-
         #smileyFace.talking {
             animation: smileyBounce 0.28s infinite alternate ease-in-out;
             box-shadow: 0 0 74px rgba(250, 204, 21, 0.98);
@@ -254,33 +169,9 @@
             100% { transform: translateY(3px) rotate(4deg) scale(1.03); }
         }
 
-        .smiley-eye {
-            width: 24px;
-            height: 36px;
-            background: #1e293b;
-            border-radius: 999px;
-            position: absolute;
-            top: 68px;
-        }
-
-        #main-container.face-fullscreen .smiley-eye,
-        :fullscreen .smiley-eye,
-        :-webkit-full-screen .smiley-eye {
-            width: 30px;
-            height: 44px;
-            top: 86px;
-        }
-
+        .smiley-eye { width: 24px; height: 36px; background: #1e293b; border-radius: 999px; position: absolute; top: 68px; }
         .smiley-eye.left { left: 66px; }
         .smiley-eye.right { right: 66px; }
-
-        #main-container.face-fullscreen .smiley-eye.left,
-        :fullscreen .smiley-eye.left,
-        :-webkit-full-screen .smiley-eye.left { left: 82px; }
-
-        #main-container.face-fullscreen .smiley-eye.right,
-        :fullscreen .smiley-eye.right,
-        :-webkit-full-screen .smiley-eye.right { right: 82px; }
 
         .smiley-mouth {
             width: 106px;
@@ -294,26 +185,11 @@
             transition: all 0.12s ease;
         }
 
-        #main-container.face-fullscreen .smiley-mouth,
-        :fullscreen .smiley-mouth,
-        :-webkit-full-screen .smiley-mouth {
-            width: 134px;
-            height: 66px;
-            border-bottom-width: 15px;
-            bottom: 60px;
-        }
-
         #smileyFace.talking .smiley-mouth {
             height: 66px;
             background: #7f1d1d;
             border: 6px solid #1e293b;
             border-radius: 14px 14px 66px 66px;
-        }
-
-        #main-container.face-fullscreen #smileyFace.talking .smiley-mouth,
-        :fullscreen #smileyFace.talking .smiley-mouth,
-        :-webkit-full-screen #smileyFace.talking .smiley-mouth {
-            height: 82px;
         }
 
         #sideCaptionBox {
@@ -330,7 +206,6 @@
             font-size: 1.2em;
             line-height: 1.55;
             text-align: left;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
         }
 
         #liveCaptionBox {
@@ -346,12 +221,7 @@
             flex-shrink: 0;
         }
 
-        .dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: #22c55e;
-        }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; }
 
         input[type="text"] {
             padding: 12px 14px;
@@ -363,10 +233,7 @@
             font-size: 0.98em;
             outline: none;
         }
-
-        input[type="text"]:focus {
-            border-color: #38bdf8;
-        }
+        input[type="text"]:focus { border-color: #38bdf8; }
 
         #chatHistory {
             flex-grow: 1;
@@ -381,10 +248,7 @@
             line-height: 1.5;
         }
 
-        #inputBarArea {
-            margin-top: 10px;
-            flex-shrink: 0;
-        }
+        #inputBarArea { margin-top: 10px; flex-shrink: 0; }
 
         .msg-block {
             background: #131f3a;
@@ -393,26 +257,10 @@
             padding: 11px 14px;
             margin-bottom: 12px;
         }
-
-        .msg-block strong {
-            color: #38bdf8;
-        }
-
-        .user-msg-block {
-            background: #1e293b;
-            border-color: rgba(168, 85, 247, 0.35);
-        }
-
-        .user-msg-block strong {
-            color: #d8b4fe;
-        }
-
-        .system-msg-block {
-            background: rgba(56, 189, 248, 0.1);
-            border-color: rgba(56, 189, 248, 0.3);
-            color: #bae6fd;
-            font-size: 0.9em;
-        }
+        .msg-block strong { color: #38bdf8; }
+        .user-msg-block { background: #1e293b; border-color: rgba(168, 85, 247, 0.35); }
+        .user-msg-block strong { color: #d8b4fe; }
+        .system-msg-block { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.3); color: #bae6fd; font-size: 0.9em; }
 
         .status-bubble {
             display: inline-flex;
@@ -441,31 +289,10 @@
             to { opacity: 1; transform: scale(1.15); }
         }
 
-        .ai-bullet {
-            display: block;
-            margin-left: 16px;
-        }
-
-        #imagePreview {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        .preview-item {
-            position: relative;
-            display: inline-block;
-        }
-
-        .preview-item img {
-            width: 58px;
-            height: 58px;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 2px solid #38bdf8;
-        }
-
+        .ai-bullet { display: block; margin-left: 16px; }
+        #imagePreview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .preview-item { position: relative; display: inline-block; }
+        .preview-item img { width: 58px; height: 58px; object-fit: cover; border-radius: 10px; border: 2px solid #38bdf8; }
         .preview-item span {
             position: absolute;
             top: -6px;
@@ -481,30 +308,9 @@
             cursor: pointer;
             font-weight: 700;
         }
-
-        .chat-img {
-            max-width: 150px;
-            max-height: 150px;
-            border-radius: 10px;
-            margin: 6px 6px 0 0;
-            border: 1px solid #475569;
-        }
-
-        .generated-img {
-            max-width: 280px;
-            max-height: 280px;
-            border-radius: 14px;
-            margin-top: 10px;
-            border: 2px solid #38bdf8;
-            display: inline-block;
-            vertical-align: bottom;
-        }
-
-        .btn-row {
-            display: flex;
-            gap: 10px;
-            margin-top: 8px;
-        }
+        .chat-img { max-width: 150px; max-height: 150px; border-radius: 10px; margin: 6px 6px 0 0; border: 1px solid #475569; }
+        .generated-img { max-width: 280px; max-height: 280px; border-radius: 14px; margin-top: 10px; border: 2px solid #38bdf8; display: inline-block; vertical-align: bottom; }
+        .btn-row { display: flex; gap: 10px; margin-top: 8px; }
 
         #sourcesModalBackdrop {
             display: none;
@@ -515,7 +321,6 @@
             align-items: center;
             z-index: 1000;
         }
-
         #sourcesModal {
             background: #131f3a;
             border: 2px solid #38bdf8;
@@ -523,58 +328,18 @@
             padding: 20px;
             max-width: 440px;
             width: 92%;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
             text-align: left;
             color: #f8fafc;
         }
-
-        #sourcesModalHeader {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        #sourcesModalHeader h4 {
-            margin: 0;
-            color: #c4b5fd;
-            font-size: 1.1em;
-        }
-
-        #closeSourcesBtn {
-            background: #ef4444;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 4px 10px;
-            cursor: pointer;
-            font-weight: bold;
-            margin: 0;
-        }
-
-        #sourcesDisclaimer {
-            font-weight: bold;
-            color: #f8fafc;
-            margin: 0 0 10px 0;
-        }
-
-        #sourcesList {
-            margin: 0;
-            padding-left: 18px;
-            color: #cbd5e1;
-            font-size: 0.93em;
-        }
-
-        #sourcesList a {
-            color: #7dd3fc;
-        }
+        #sourcesModalHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        #sourcesModalHeader h4 { margin: 0; color: #c4b5fd; font-size: 1.1em; }
+        #closeSourcesBtn { background: #ef4444; color: white; border: none; border-radius: 10px; padding: 4px 10px; cursor: pointer; font-weight: bold; margin: 0; }
+        #sourcesDisclaimer { font-weight: bold; color: #f8fafc; margin: 0 0 10px 0; }
+        #sourcesList { margin: 0; padding-left: 18px; color: #cbd5e1; font-size: 0.93em; }
+        #sourcesList a { color: #7dd3fc; }
 
         @media (max-width: 760px) {
-            #main-container {
-                flex-direction: column;
-                height: auto;
-                min-height: 88vh;
-            }
+            #main-container { flex-direction: column; height: auto; min-height: 88vh; }
         }
     </style>
 </head>
@@ -641,10 +406,12 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { FAST_CONFIG, buildFastSystemPrompt, fetchFastCompletion } from "./chat.js";
+
         const RATE_LIMIT_RETRY_MSG = "I'm sorry, but we had an error. We will try again, but wait a moment.";
         const RATE_LIMIT_INTERVAL_MS = 10000;
-        const REQUEST_TIMEOUT_MS = 12000;
+        const REQUEST_TIMEOUT_MS = FAST_CONFIG.timeoutMs;
 
         const MAX_IMAGES = 10;
         let currentAssistant = "";
@@ -682,10 +449,7 @@
                 chatBox.appendChild(bubble);
             }
 
-            const text = phase === "responding"
-                ? `${assistantName} is responding...`
-                : `${assistantName} is thinking...`;
-
+            const text = phase === "responding" ? `${assistantName} is responding...` : `${assistantName} is thinking...`;
             bubble.innerHTML = `<span class="pulse-dot"></span><span>${escapeHtml(text)}</span>`;
             chatBox.scrollTop = chatBox.scrollHeight;
         }
@@ -715,29 +479,13 @@
 
         function weatherCodeToText(code) {
             const map = {
-                0: "Clear sky",
-                1: "Mainly clear",
-                2: "Partly cloudy",
-                3: "Overcast",
-                45: "Foggy",
-                48: "Depositing rime fog",
-                51: "Light drizzle",
-                53: "Moderate drizzle",
-                55: "Dense drizzle",
-                61: "Slight rain",
-                63: "Moderate rain",
-                65: "Heavy rain",
-                71: "Slight snow fall",
-                73: "Moderate snow fall",
-                75: "Heavy snow fall",
-                80: "Rain showers",
-                81: "Moderate rain showers",
-                82: "Violent rain showers",
-                85: "Snow showers",
-                86: "Heavy snow showers",
-                95: "Thunderstorm",
-                96: "Thunderstorm with slight hail",
-                99: "Thunderstorm with heavy hail"
+                0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+                45: "Foggy", 48: "Depositing rime fog", 51: "Light drizzle", 53: "Moderate drizzle",
+                55: "Dense drizzle", 61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+                71: "Slight snow fall", 73: "Moderate snow fall", 75: "Heavy snow fall",
+                80: "Rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
+                85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorm",
+                96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail"
             };
             return map[code] || `Weather code ${code}`;
         }
@@ -762,16 +510,9 @@
 
             const placeLabel = [place.name, place.admin1, place.country].filter(Boolean).join(", ");
             const condition = weatherCodeToText(cur.weather_code);
-            const summary =
-                `Current weather for **${placeLabel}**: **${condition}**, **${Math.round(cur.temperature_2m)}°F** ` +
-                `(feels like ${Math.round(cur.apparent_temperature)}°F), humidity ${cur.relative_humidity_2m}%, ` +
-                `wind ${Math.round(cur.wind_speed_10m)} mph.`;
+            const summary = `Current weather for **${placeLabel}**: **${condition}**, **${Math.round(cur.temperature_2m)}°F** (feels like ${Math.round(cur.apparent_temperature)}°F), humidity ${cur.relative_humidity_2m}%, wind ${Math.round(cur.wind_speed_10m)} mph.`;
 
-            return {
-                placeLabel,
-                summary,
-                sourceUrl: "https://open-meteo.com/"
-            };
+            return { placeLabel, summary, sourceUrl: "https://open-meteo.com/" };
         }
 
         function clearRateLimitRetry() {
@@ -785,13 +526,7 @@
         function isRateLimitError(responseStatus, data, errMsgText) {
             if (responseStatus === 429) return true;
             const combined = `${errMsgText || ""} ${data?.error?.code || ""} ${data?.error?.type || ""}`.toLowerCase();
-            return (
-                combined.includes("rate limit") ||
-                combined.includes("rate-limit") ||
-                combined.includes("too many requests") ||
-                combined.includes("quota exceeded") ||
-                combined.includes("429")
-            );
+            return combined.includes("rate limit") || combined.includes("rate-limit") || combined.includes("too many requests") || combined.includes("quota exceeded") || combined.includes("429");
         }
 
         function getCaptchaToken() {
@@ -799,9 +534,7 @@
                 if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
                     return String(window.grecaptcha.getResponse() || "").trim();
                 }
-            } catch (_) {
-                // Ignore grecaptcha lookup errors
-            }
+            } catch (_) {}
             return "";
         }
 
@@ -811,53 +544,23 @@
 
             if (!token) {
                 alert("Please complete the reCAPTCHA check before entering Five Acres AI!");
-                if (statusEl) {
-                    statusEl.textContent = "UI v14 ready";
-                }
+                if (statusEl) statusEl.textContent = "UI v14 ready";
                 return false;
             }
 
-            if (statusEl) {
-                statusEl.textContent = "UI v14 ready";
-            }
-            const secPanel = document.getElementById("security-panel");
-            const astPanel = document.getElementById("assistant-panel");
-
-            if (secPanel) {
-                secPanel.style.display = "none";
-            }
-            if (astPanel) {
-                astPanel.style.display = "flex";
-            }
+            if (statusEl) statusEl.textContent = "UI v14 ready";
+            document.getElementById("security-panel").style.display = "none";
+            document.getElementById("assistant-panel").style.display = "flex";
             return true;
         }
 
-        document.getElementById("enterSupportBtn").addEventListener("click", function () {
-            try {
-                openAssistantPicker();
-            } catch (err) {
-                alert("Error opening assistant picker: " + err.message);
-            }
+        document.getElementById("enterSupportBtn").addEventListener("click", () => {
+            openAssistantPicker();
         });
-
-        function checkCaptcha() {
-            return openAssistantPicker();
-        }
 
         function applyFaceScreenMode(enable) {
             const container = document.getElementById("main-container");
-            if (container) {
-                container.classList.toggle("face-fullscreen", enable);
-            }
-            try {
-                if (enable && !document.fullscreenElement && container?.requestFullscreen) {
-                    container.requestFullscreen().catch(() => {});
-                } else if (!enable && document.fullscreenElement && document.exitFullscreen) {
-                    document.exitFullscreen().catch(() => {});
-                }
-            } catch (_) {
-                // Keep .face-fullscreen active even if browser fullscreen is blocked
-            }
+            if (container) container.classList.toggle("face-fullscreen", enable);
         }
 
         function syncControlButtons() {
@@ -869,18 +572,11 @@
             const capBox = document.getElementById("liveCaptionBox");
             const sideCapBox = document.getElementById("sideCaptionBox");
 
-            if (faceEnabled) {
-                captionsEnabled = true;
-            }
-
+            if (faceEnabled) captionsEnabled = true;
             applyFaceScreenMode(faceEnabled);
 
-            if (faceStage) {
-                faceStage.style.display = faceEnabled ? "flex" : "none";
-            }
-            if (chatBox) {
-                chatBox.style.display = faceEnabled ? "none" : "block";
-            }
+            if (faceStage) faceStage.style.display = faceEnabled ? "flex" : "none";
+            if (chatBox) chatBox.style.display = faceEnabled ? "none" : "block";
             if (faceBtn) {
                 faceBtn.textContent = faceEnabled ? "Face: ON 😊 (Disable)" : "Face: OFF 🙈 (Enable)";
                 faceBtn.className = faceEnabled ? "mini-toggle-btn active" : "mini-toggle-btn muted";
@@ -893,36 +589,20 @@
                 capBtn.textContent = captionsEnabled ? "Captions: ON 💬 (Disable)" : "Captions: OFF 💬 (Enable)";
                 capBtn.className = captionsEnabled ? "mini-toggle-btn active" : "mini-toggle-btn";
             }
-            if (sideCapBox) {
-                sideCapBox.style.display = captionsEnabled ? "block" : "none";
-            }
-            if (capBox) {
-                if (!faceEnabled && captionsEnabled) {
-                    capBox.style.display = "block";
-                } else {
-                    capBox.style.display = "none";
-                }
-            }
+            if (sideCapBox) sideCapBox.style.display = captionsEnabled ? "block" : "none";
+            if (capBox) capBox.style.display = (!faceEnabled && captionsEnabled) ? "block" : "none";
         }
 
         function toggleFace() {
             faceEnabled = !faceEnabled;
-            if (!faceEnabled) {
-                setTalkingState(false);
-            } else if (isSpeakingNow) {
-                setTalkingState(true);
-            }
+            setTalkingState(faceEnabled && isSpeakingNow);
             syncControlButtons();
         }
 
         function toggleAudio() {
             audioEnabled = !audioEnabled;
-            if (!audioEnabled && "speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-            }
-            if (!audioEnabled) {
-                stopSpeakingAnimation();
-            }
+            if (!audioEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+            if (!audioEnabled) stopSpeakingAnimation();
             syncControlButtons();
         }
 
@@ -938,15 +618,8 @@
 
         function setTalkingState(isTalking) {
             const faceEl = document.getElementById("smileyFace");
-            if (!faceEl || !faceEnabled) {
-                if (faceEl) faceEl.classList.remove("talking");
-                return;
-            }
-            if (isTalking) {
-                faceEl.classList.add("talking");
-            } else {
-                faceEl.classList.remove("talking");
-            }
+            if (!faceEl) return;
+            faceEl.classList.toggle("talking", Boolean(isTalking && faceEnabled));
         }
 
         function stopSpeakingAnimation() {
@@ -962,10 +635,7 @@
             const formattedCaption = `<strong>${escapeHtml(speakerName)} Captions:</strong> ${escapeHtml(cleanSpoken)}`;
             const sideCapBox = document.getElementById("sideCaptionBox");
             const capBox = document.getElementById("liveCaptionBox");
-
-            if (sideCapBox) {
-                sideCapBox.innerHTML = formattedCaption;
-            }
+            if (sideCapBox) sideCapBox.innerHTML = formattedCaption;
             if (capBox && !faceEnabled && captionsEnabled) {
                 capBox.style.display = "block";
                 capBox.innerHTML = formattedCaption;
@@ -975,23 +645,15 @@
         function speakAssistantReply(speakerName, spokenText) {
             const cleanSpoken = String(spokenText || "").replace(/\*\*/g, "").trim();
             if (!cleanSpoken) return;
-
-            if (captionsEnabled) {
-                updateCaptionsDisplay(speakerName, cleanSpoken);
-            }
-
+            if (captionsEnabled) updateCaptionsDisplay(speakerName, cleanSpoken);
             if (!audioEnabled) {
                 stopSpeakingAnimation();
                 return;
             }
-
             stopSpeakingAnimation();
             isSpeakingNow = true;
             setTalkingState(true);
-
-            talkSafetyTimer = setTimeout(() => {
-                stopSpeakingAnimation();
-            }, 45000);
+            talkSafetyTimer = setTimeout(() => stopSpeakingAnimation(), 45000);
 
             if ("speechSynthesis" in window) {
                 try {
@@ -999,47 +661,26 @@
                     const utterance = new SpeechSynthesisUtterance(cleanSpoken);
                     utterance.pitch = speakerName === "Chibs" ? 1.18 : 0.96;
                     utterance.rate = 1.08;
-
-                    utterance.onstart = () => {
-                        if (isSpeakingNow) setTalkingState(true);
-                    };
-                    utterance.onend = () => {
-                        stopSpeakingAnimation();
-                    };
-                    utterance.onerror = () => {
-                        stopSpeakingAnimation();
-                    };
-
+                    utterance.onend = () => stopSpeakingAnimation();
+                    utterance.onerror = () => stopSpeakingAnimation();
                     window.speechSynthesis.speak(utterance);
                     return;
-                } catch (_) {
-                    // Fall back to timed mouth movement if speechSynthesis is unavailable
-                }
+                } catch (_) {}
             }
-
             const fallbackMs = Math.min(12000, Math.max(1400, cleanSpoken.length * 45));
             talkSafetyTimer = setTimeout(() => stopSpeakingAnimation(), fallbackMs);
         }
 
         function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         }
 
         function formatReply(text) {
-            const safe = escapeHtml(text);
-            const withBold = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-            const lines = withBold.split(/\r?\n/);
-
-            return lines.map((line, index) => {
+            const safe = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+            return safe.split(/\r?\n/).map((line, index, arr) => {
                 const bulletMatch = line.match(/^\s*[\*\-]\s+(.*)$/);
-                if (bulletMatch) {
-                    return `<span class="ai-bullet">• ${bulletMatch[1]}</span>`;
-                }
-                return index < lines.length - 1 ? `${line}<br>` : line;
+                if (bulletMatch) return `<span class="ai-bullet">• ${bulletMatch[1]}</span>`;
+                return index < arr.length - 1 ? `${line}<br>` : line;
             }).join("");
         }
 
@@ -1053,9 +694,7 @@
         function backToAssistantPicker() {
             clearRateLimitRetry();
             setAssistantStatus("", "");
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-            }
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
             stopSpeakingAnimation();
             document.getElementById("chat-panel").style.display = "none";
             document.getElementById("assistant-panel").style.display = "flex";
@@ -1064,23 +703,14 @@
         function extractSources(data, assistantName, extraSources = []) {
             const found = [...extraSources];
             const annotations = data?.choices?.[0]?.message?.annotations;
-
             if (Array.isArray(annotations)) {
                 for (const ann of annotations) {
                     const url = ann?.url_citation?.url || ann?.url;
                     const title = ann?.url_citation?.title || ann?.title || url;
-                    if (url) {
-                        found.push({ title, url });
-                    }
+                    if (url) found.push({ title, url });
                 }
             }
-
-            if (found.length === 0) {
-                found.push({
-                    label: `${assistantName} via Five Acres AI (${data?.model || "openrouter/free"})`
-                });
-            }
-
+            if (found.length === 0) found.push({ label: `${assistantName} via Five Acres AI` });
             return found;
         }
 
@@ -1089,32 +719,20 @@
             const chatBox = document.getElementById("chatHistory");
             const sourceId = replySourcesStore.length;
             replySourcesStore.push(sources);
-
             chatBox.innerHTML +=
-                `<div class='msg-block'>` +
-                `<strong>${escapeHtml(assistantName)}:</strong> ${htmlBody}` +
-                `<button type="button" class="sources-btn" onclick="openSourcesModal(${sourceId})">Sources 🔍</button>` +
-                `</div>`;
+                `<div class='msg-block'><strong>${escapeHtml(assistantName)}:</strong> ${htmlBody}` +
+                `<button type="button" class="sources-btn" onclick="openSourcesModal(${sourceId})">Sources 🔍</button></div>`;
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
         function openSourcesModal(sourceId) {
             const listEl = document.getElementById("sourcesList");
             const items = replySourcesStore[sourceId] || [];
-
-            if (items.length === 0) {
-                listEl.innerHTML = "<li>No specific sources listed for this message.</li>";
-            } else {
-                listEl.innerHTML = items.map((item) => {
-                    if (item.url) {
-                        const safeUrl = escapeHtml(item.url);
-                        const safeTitle = escapeHtml(item.title || item.url);
-                        return `<li><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a></li>`;
-                    }
-                    return `<li>${escapeHtml(item.label || "AI response")}</li>`;
-                }).join("");
-            }
-
+            listEl.innerHTML = items.length === 0
+                ? "<li>No specific sources listed for this message.</li>"
+                : items.map((item) => item.url
+                    ? `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title || item.url)}</a></li>`
+                    : `<li>${escapeHtml(item.label || "AI response")}</li>`).join("");
             document.getElementById("sourcesModalBackdrop").style.display = "flex";
         }
 
@@ -1123,7 +741,7 @@
         }
 
         function wantsImageEditingOrMerging(text) {
-            return /\b(merge|combine|stitch|blend|edit|modify|photoshop|swap faces?)\b.*\b(image|images|photo|photos|picture|pictures)\b|\b(if i (give|send|upload)|when i (give|send|upload))\b.*\b(image|photo|picture)\b/i.test(text);
+            return /\b(merge|combine|stitch|blend|edit|modify|photoshop|swap faces?)\b.*\b(image|images|photo|photos|picture|pictures)\b/i.test(text);
         }
 
         function wantsImageCreation(text) {
@@ -1132,63 +750,41 @@
         }
 
         function extractImagePrompt(text) {
-            return text
-                .replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|design|render)\s+(me\s+)?(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic)\s*(of|for|about)?\s*/i, "")
-                .trim() || text.trim();
+            return text.replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|design|render)\s+(me\s+)?(an?\s+)?(image|picture|photo|illustration|art|drawing|graphic)\s*(of|for|about)?\s*/i, "").trim() || text.trim();
         }
 
         function shouldTransferFromChibsToOliver(text) {
             if (!text) return false;
-            if (/\b(speak to|talk to|switch to|transfer to|get me)\s+oliver\b/i.test(text)) {
-                return true;
-            }
+            if (/\b(speak to|talk to|switch to|transfer to|get me)\s+oliver\b/i.test(text)) return true;
             const isShoppingForElectronics = /\b(shop|shopping|buy|buying|price|prices|deal|deals|recommendation|recommendations|compare|looking for|gift)\b.*\b(electronics?|tech|technology|laptop|phone|tablet|tv|camera|headphones|console)\b|\b(electronics?|tech|technology)\s+(shop|shopping|deals|prices|recommendations)\b/i.test(text);
-            if (isShoppingForElectronics) {
-                return false;
-            }
+            if (isShoppingForElectronics) return false;
             return /\b(fix|repair|troubleshoot|troubleshooting|broken|cracked|won't turn on|not turning on|wont turn on|battery drain|charging issue|charger issue|error code|blue screen|bsod|driver|install|configure|setup|set up)\b.*\b(electronics?|device|devices|phone|iphone|android|laptop|pc|computer|tablet|ipad|chromebook|console|switch|router|wifi|wi-fi|camera|printer|tv)\b|\b(help with|troubleshoot|fix|repair)\s+(my\s+)?(electronics?|device|devices|phone|laptop|pc|computer|tablet|console|tv)\b/i.test(text);
         }
 
-        function loadImageWithTimeout(url, timeoutMs = 8000) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                let done = false;
-
-                const timer = setTimeout(() => {
-                    if (!done) {
-                        done = true;
-                        img.src = "";
-                        reject(new Error("Image load timed out"));
-                    }
-                }, timeoutMs);
-
-                img.onload = () => {
-                    if (!done) {
-                        done = true;
-                        clearTimeout(timer);
-                        resolve(url);
-                    }
-                };
-
-                img.onerror = () => {
-                    if (!done) {
-                        done = true;
-                        clearTimeout(timer);
-                        reject(new Error("Image load failed"));
-                    }
-                };
-
-                img.src = url;
-            });
+        function buildFallbackCanvasImage(promptText) {
+            const canvas = document.createElement("canvas");
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext("2d");
+            const grad = ctx.createLinearGradient(0, 0, 512, 512);
+            grad.addColorStop(0, "#1e293b");
+            grad.addColorStop(1, "#0f172a");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "bold 26px sans-serif";
+            ctx.fillText("Chibs Image Studio 🎨", 32, 60);
+            ctx.fillStyle = "#f8fafc";
+            ctx.font = "22px sans-serif";
+            ctx.fillText(promptText.slice(0, 42), 32, 140);
+            return canvas.toDataURL("image/png");
         }
 
         async function runChibsImageGeneration(promptText) {
             const cleanPrompt = extractImagePrompt(promptText);
             setAssistantStatus("Chibs", "thinking");
-
             const fallbackDataUrl = buildFallbackCanvasImage(cleanPrompt);
             let finalUrl = fallbackDataUrl;
-            const diagnostics = [];
 
             try {
                 const controller = new AbortController();
@@ -1200,229 +796,16 @@
                     signal: controller.signal
                 });
                 clearTimeout(timer);
-
-                setAssistantStatus("Chibs", "responding");
-                diagnostics.push(`API status: ${res.status}`);
                 const imgData = await res.json();
+                if (imgData?.imageUrl) finalUrl = imgData.imageUrl;
+            } catch (_) {}
 
-                const candidates = [imgData?.imageUrl, imgData?.backupUrl].filter(Boolean);
-                for (const candidateUrl of candidates) {
-                    try {
-                        await loadImageWithTimeout(candidateUrl, 8000);
-                        finalUrl = candidateUrl;
-                        diagnostics.push(`Loaded external image: ${new URL(candidateUrl).hostname}`);
-                        break;
-                    } catch (imgErr) {
-                        diagnostics.push(`${new URL(candidateUrl).hostname} failed (${imgErr.message})`);
-                    }
-                }
-            } catch (fetchErr) {
-                setAssistantStatus("Chibs", "responding");
-                diagnostics.push(`Fetch error: ${fetchErr.message}`);
-            }
-
-            if (finalUrl === fallbackDataUrl) {
-                diagnostics.push("Used browser canvas fallback");
-            }
-
+            setAssistantStatus("Chibs", "responding");
             const replyText = `Here is the image I created for "${cleanPrompt}"! 🎨🐾`;
-            const htmlBody =
-                `${formatReply(replyText)}<br>` +
-                `<img src="${escapeHtml(finalUrl)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img" onerror="this.onerror=null;this.src='${fallbackDataUrl}';">`;
-
-            appendBotMessage("Chibs", htmlBody, [{ label: diagnostics.join(" | ") }]);
+            const htmlBody = `${formatReply(replyText)}<br><img src="${escapeHtml(finalUrl)}" alt="${escapeHtml(cleanPrompt)}" class="generated-img" onerror="this.onerror=null;this.src='${fallbackDataUrl}';">`;
+            appendBotMessage("Chibs", htmlBody, [{ label: "Chibs Studio" }]);
             conversationHistory.push({ role: "assistant", content: replyText });
             speakAssistantReply("Chibs", replyText);
-        }
-
-        function drawCowOnCanvas(ctx) {
-            const sky = ctx.createLinearGradient(0, 0, 0, 320);
-            sky.addColorStop(0, "#81d4fa");
-            sky.addColorStop(1, "#e1f5fe");
-            ctx.fillStyle = sky;
-            ctx.fillRect(0, 0, 512, 320);
-
-            ctx.fillStyle = "#81c784";
-            ctx.fillRect(0, 310, 512, 202);
-
-            ctx.fillStyle = "#ffe082";
-            ctx.strokeStyle = "#3e2723";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(195, 130);
-            ctx.lineTo(182, 92);
-            ctx.lineTo(215, 118);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(317, 130);
-            ctx.lineTo(330, 92);
-            ctx.lineTo(297, 118);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.ellipse(148, 165, 36, 18, -0.35, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.ellipse(364, 165, 36, 18, 0.35, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.roundRect(162, 115, 188, 225, 75);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#3e2723";
-            ctx.beginPath();
-            ctx.ellipse(205, 155, 28, 20, 0.25, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.ellipse(312, 195, 24, 18, -0.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#212121";
-            ctx.beginPath();
-            ctx.arc(215, 198, 11, 0, Math.PI * 2);
-            ctx.arc(297, 198, 11, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.arc(218, 194, 4, 0, Math.PI * 2);
-            ctx.arc(300, 194, 4, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#f8bbd0";
-            ctx.strokeStyle = "#3e2723";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.roundRect(182, 232, 148, 92, 42);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#ad1457";
-            ctx.beginPath();
-            ctx.ellipse(226, 268, 10, 14, -0.15, 0, Math.PI * 2);
-            ctx.ellipse(286, 268, 10, 14, 0.15, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = "#3e2723";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(256, 288, 24, 0.15 * Math.PI, 0.85 * Math.PI);
-            ctx.stroke();
-        }
-
-        function drawCarOnCanvas(ctx) {
-            ctx.fillStyle = "#e1f5fe";
-            ctx.fillRect(0, 0, 512, 320);
-
-            ctx.fillStyle = "#90a4ae";
-            ctx.fillRect(0, 320, 512, 192);
-
-            ctx.strokeStyle = "#ffffff";
-            ctx.setLineDash([20, 15]);
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(0, 415);
-            ctx.lineTo(512, 415);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            ctx.fillStyle = "#ef5350";
-            ctx.strokeStyle = "#212121";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.roundRect(145, 225, 210, 85, 24);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#bbdefb";
-            ctx.fillRect(165, 240, 75, 52);
-            ctx.fillRect(255, 240, 75, 52);
-
-            ctx.fillStyle = "#e53935";
-            ctx.beginPath();
-            ctx.roundRect(85, 285, 340, 75, 22);
-            ctx.fill();
-            ctx.stroke();
-
-            for (const wx of [155, 355]) {
-                ctx.fillStyle = "#263238";
-                ctx.beginPath();
-                ctx.arc(wx, 362, 38, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = "#cfd8dc";
-                ctx.beginPath();
-                ctx.arc(wx, 362, 16, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        function buildFallbackCanvasImage(promptText) {
-            const canvas = document.createElement("canvas");
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext("2d");
-
-            if (/\bcow\b|\bbull\b|\bcalf\b|\bcattle\b/i.test(promptText)) {
-                drawCowOnCanvas(ctx);
-            } else if (/\bcar\b|\btruck\b|\bsuv\b|\bvehicle\b/i.test(promptText)) {
-                drawCarOnCanvas(ctx);
-            } else {
-                const grad = ctx.createLinearGradient(0, 0, 512, 512);
-                grad.addColorStop(0, "#1e293b");
-                grad.addColorStop(1, "#0f172a");
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, 512, 512);
-
-                ctx.fillStyle = "#38bdf8";
-                ctx.font = "bold 26px sans-serif";
-                ctx.fillText("Chibs Image Studio 🎨", 32, 60);
-
-                ctx.fillStyle = "#f8fafc";
-                ctx.font = "22px sans-serif";
-                const words = promptText.split(/\s+/);
-                let line = "";
-                let y = 130;
-                for (const w of words) {
-                    const test = line ? `${line} ${w}` : w;
-                    if (ctx.measureText(test).width > 440) {
-                        ctx.fillText(line, 32, y);
-                        line = w;
-                        y += 34;
-                    } else {
-                        line = test;
-                    }
-                }
-                if (line) ctx.fillText(line, 32, y);
-            }
-
-            ctx.fillStyle = "#94a3b8";
-            ctx.font = "bold 17px sans-serif";
-            ctx.fillText(`Chibs Studio: ${promptText}`, 20, 488);
-
-            return canvas.toDataURL("image/png");
-        }
-
-        function getSystemPrompt(name) {
-            const locNote = savedUserLocation ? ` The user has told you their location is "${savedUserLocation}".` : "";
-            if (name === "Oliver") {
-                return `You are Oliver, an assistant inside Five Acres AI. You are a fast, helpful IT specialist who can also check weather when asked.${locNote} Help users troubleshoot devices, answer weather questions using any location provided, and analyze uploaded images. Simply mentioning the words "technology" or "electronics" should NOT trigger a transfer. Only if the user asks about unrelated non-electronics/non-weather everyday topics OR asks to speak to Chibs, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Keep answers concise and fast.`;
-            }
-            return `You are Chibs, an assistant inside Five Acres AI.${locNote} You can help with general everyday topics, help shop for electronics (such as comparing products, features, or buying ideas), create brand-new images from text prompts when asked, and analyze/describe uploaded images. However, you CANNOT troubleshoot, fix, set up, or help with electronics—that is for Oliver. Simply mentioning the words "technology" or "electronics" (or shopping for electronics) should NOT trigger a transfer. Clarify clearly if asked to merge, edit, or modify existing photos that you cannot edit or merge existing uploaded images. Only if asked to help/troubleshoot/fix electronics OR asked to speak to Oliver, reply ONLY with: 'I cannot do your request because it is out of my expertise. Please add more details before I transfer you.' Keep answers concise and fast.`;
         }
 
         function selectAssistant(name) {
@@ -1439,10 +822,10 @@
             document.getElementById("assistant-panel").style.display = "none";
             document.getElementById("chat-panel").style.display = "flex";
 
-            conversationHistory = [{ role: "system", content: getSystemPrompt(name) }];
+            conversationHistory = [{ role: "system", content: buildFastSystemPrompt(name, savedUserLocation) }];
 
             const greeting = name === "Oliver"
-                ? "Hello, I am Oliver on Five Acres AI. Tell me your device's make and model and any issues—or tell me your location and ask for the weather! (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
+                ? "Hello, I am Oliver on Five Acres AI. Tell me your device's make and model and any issues—or ask for the weather! (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)"
                 : "Hello, I am Chibs on Five Acres AI. I can help with everyday topics, shopping for electronics, and creating images—though I can't troubleshoot or help with electronics (that's for Oliver). (Disclaimer: I am fully run by AI and may be incorrect. Please email support@openrouter.com for information.)";
 
             document.getElementById("chatHistory").innerHTML = "";
@@ -1487,8 +870,7 @@
             }
             const allowed = files.slice(0, MAX_IMAGES - selectedImages.length);
             for (const file of allowed) {
-                const dataUrl = await compressImage(file);
-                selectedImages.push(dataUrl);
+                selectedImages.push(await compressImage(file));
             }
             event.target.value = "";
             renderPreviews();
@@ -1500,57 +882,45 @@
         }
 
         function renderPreviews() {
-            const container = document.getElementById("imagePreview");
-            container.innerHTML = selectedImages
+            document.getElementById("imagePreview").innerHTML = selectedImages
                 .map((src, i) => `<div class="preview-item"><img src="${src}"><span onclick="removeImage(${i})">×</span></div>`)
                 .join("");
         }
 
-        async function handleOliverWeatherIfNeeded(assistantForTurn, msg) {
-            if (assistantForTurn !== "Oliver" || !msg) return false;
-
+        async function handleWeatherIfNeeded(assistantForTurn, msg) {
+            if (!msg) return false;
             const detectedLoc = extractLocationFromText(msg);
             if (detectedLoc) {
                 savedUserLocation = detectedLoc;
-                conversationHistory[0] = { role: "system", content: getSystemPrompt("Oliver") };
+                conversationHistory[0] = { role: "system", content: buildFastSystemPrompt(assistantForTurn, savedUserLocation) };
             }
-
             if (!isWeatherQuestion(msg)) return false;
 
             const targetLoc = detectedLoc || savedUserLocation;
             if (!targetLoc) {
-                setAssistantStatus("Oliver", "responding");
-                const askLocReply = "I'd love to check the weather for you! What city or location are you in?";
-                appendBotMessage("Oliver", formatReply(askLocReply), [{ label: "Weather location prompt" }]);
+                setAssistantStatus(assistantForTurn, "responding");
+                const askLocReply = "What city or ZIP code should I check the weather for?";
+                appendBotMessage(assistantForTurn, formatReply(askLocReply), [{ label: "Weather location prompt" }]);
                 conversationHistory.push({ role: "assistant", content: askLocReply });
-                speakAssistantReply("Oliver", askLocReply);
+                speakAssistantReply(assistantForTurn, askLocReply);
                 return true;
             }
 
-            setAssistantStatus("Oliver", "thinking");
+            setAssistantStatus(assistantForTurn, "thinking");
             try {
                 const weatherResult = await fetchWeatherForLocation(targetLoc);
-                setAssistantStatus("Oliver", "responding");
-                if (!weatherResult) {
-                    const notFoundReply = `I couldn't find a matching location for "${targetLoc}". Try sharing a city and state or ZIP code!`;
-                    appendBotMessage("Oliver", formatReply(notFoundReply), [{ label: "Open-Meteo Geocoding" }]);
-                    conversationHistory.push({ role: "assistant", content: notFoundReply });
-                    speakAssistantReply("Oliver", notFoundReply);
-                    return true;
-                }
-
-                appendBotMessage("Oliver", formatReply(weatherResult.summary), [
-                    { title: "Open-Meteo Weather API", url: weatherResult.sourceUrl }
-                ]);
-                conversationHistory.push({ role: "assistant", content: weatherResult.summary });
-                speakAssistantReply("Oliver", weatherResult.summary);
+                setAssistantStatus(assistantForTurn, "responding");
+                const reply = weatherResult ? weatherResult.summary : `Couldn't find "${targetLoc}"—try a city and state or ZIP code.`;
+                appendBotMessage(assistantForTurn, formatReply(reply), [{ title: "Open-Meteo Weather API", url: "https://open-meteo.com/" }]);
+                conversationHistory.push({ role: "assistant", content: reply });
+                speakAssistantReply(assistantForTurn, reply);
                 return true;
             } catch (_) {
-                setAssistantStatus("Oliver", "responding");
-                const errWeatherReply = `I had trouble pulling the weather for "${targetLoc}" right now—try asking again in a moment!`;
-                appendBotMessage("Oliver", formatReply(errWeatherReply), [{ label: "Open-Meteo Weather API" }]);
-                conversationHistory.push({ role: "assistant", content: errWeatherReply });
-                speakAssistantReply("Oliver", errWeatherReply);
+                setAssistantStatus(assistantForTurn, "responding");
+                const errReply = `Couldn't fetch weather for "${targetLoc}" right now—try again in a moment.`;
+                appendBotMessage(assistantForTurn, formatReply(errReply), [{ label: "Open-Meteo Weather API" }]);
+                conversationHistory.push({ role: "assistant", content: errReply });
+                speakAssistantReply(assistantForTurn, errReply);
                 return true;
             }
         }
@@ -1563,17 +933,9 @@
             const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
             try {
-                const recentMessages = conversationHistory.slice(-12);
-                const response = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ messages: recentMessages }),
-                    signal: controller.signal
-                });
+                const { response, data } = await fetchFastCompletion(conversationHistory, controller.signal);
                 clearTimeout(timeoutId);
-
                 setAssistantStatus(assistantForTurn, "responding");
-                const data = await response.json();
 
                 if (!response.ok || !data.choices || !data.choices[0]) {
                     const errMsg = data.error?.message || data.error || "No response from AI.";
@@ -1583,12 +945,9 @@
                             appendBotMessage(assistantForTurn, formatReply(RATE_LIMIT_RETRY_MSG), [{ label: "Rate-limit auto-retry (every 10s)" }]);
                             speakAssistantReply(assistantForTurn, RATE_LIMIT_RETRY_MSG);
                         }
-                        rateLimitRetryTimer = setTimeout(() => {
-                            requestAssistantCompletion(assistantForTurn);
-                        }, RATE_LIMIT_INTERVAL_MS);
+                        rateLimitRetryTimer = setTimeout(() => requestAssistantCompletion(assistantForTurn), RATE_LIMIT_INTERVAL_MS);
                         return;
                     }
-
                     clearRateLimitRetry();
                     setAssistantStatus("", "");
                     chatBox.innerHTML += "<div class='msg-block system-msg-block'>System error: " + escapeHtml(errMsg) + " 🐾</div>";
@@ -1598,8 +957,7 @@
 
                 clearRateLimitRetry();
                 const botReply = data.choices[0].message.content;
-                const sources = extractSources(data, assistantForTurn);
-                appendBotMessage(assistantForTurn, formatReply(botReply), sources);
+                appendBotMessage(assistantForTurn, formatReply(botReply), extractSources(data, assistantForTurn));
                 conversationHistory.push({ role: "assistant", content: botReply });
                 speakAssistantReply(assistantForTurn, botReply);
 
@@ -1611,9 +969,7 @@
                 clearTimeout(timeoutId);
                 clearRateLimitRetry();
                 setAssistantStatus("", "");
-                const msgText = error?.name === "AbortError"
-                    ? "System: Request took too long—please try again! ⚡"
-                    : "System: Connection error! 🐾";
+                const msgText = error?.name === "AbortError" ? "System: Request took too long—please try again! ⚡" : "System: Connection error! 🐾";
                 chatBox.innerHTML += `<div class='msg-block system-msg-block'>${msgText}</div>`;
                 chatBox.scrollTop = chatBox.scrollHeight;
             }
@@ -1625,11 +981,8 @@
             if (!msg && selectedImages.length === 0) return;
 
             clearRateLimitRetry();
-
             const detectedLoc = extractLocationFromText(msg);
-            if (detectedLoc) {
-                savedUserLocation = detectedLoc;
-            }
+            if (detectedLoc) savedUserLocation = detectedLoc;
 
             const chatBox = document.getElementById("chatHistory");
             const imagesToSend = [...selectedImages];
@@ -1643,9 +996,7 @@
 
             if (imagesToSend.length > 0) {
                 const contentParts = [{ type: "text", text: msg || "Please look at these images." }];
-                imagesToSend.forEach((url) => {
-                    contentParts.push({ type: "image_url", image_url: { url } });
-                });
+                imagesToSend.forEach((url) => contentParts.push({ type: "image_url", image_url: { url } }));
                 conversationHistory.push({ role: "user", content: contentParts });
             } else {
                 conversationHistory.push({ role: "user", content: msg });
@@ -1657,7 +1008,7 @@
 
             if (currentAssistant === "Oliver" && msg && wantsImageCreation(msg)) {
                 setAssistantStatus("Oliver", "responding");
-                const oliverLine = "I cannot make images right now, but my friend Chibs can! I will transfer you now so he can make that image";
+                const oliverLine = "I cannot make images right now, but my friend Chibs can! Transferring you now.";
                 appendBotMessage("Oliver", formatReply(oliverLine), [{ label: "Oliver image handoff rule" }]);
                 conversationHistory.push({ role: "assistant", content: oliverLine });
                 speakAssistantReply("Oliver", oliverLine);
@@ -1666,9 +1017,7 @@
                 transferPending = false;
                 targetAssistant = "";
                 updateActiveAgentUI("Chibs");
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to Chibs with your conversation history...</div>";
-                conversationHistory[0] = { role: "system", content: getSystemPrompt("Chibs") };
-
+                conversationHistory[0] = { role: "system", content: buildFastSystemPrompt("Chibs", savedUserLocation) };
                 await runChibsImageGeneration(msg);
                 return;
             }
@@ -1680,7 +1029,7 @@
 
             if (currentAssistant === "Chibs" && msg && shouldTransferFromChibsToOliver(msg)) {
                 setAssistantStatus("Chibs", "responding");
-                const chibsLine = "I cannot do your request because it is out of my expertise. Please add more details before I transfer you.";
+                const chibsLine = "I'm sorry, but your question is out of my expertise. Please add more details before I transfer you.";
                 appendBotMessage("Chibs", formatReply(chibsLine), [{ label: "Chibs electronics help handoff" }]);
                 conversationHistory.push({ role: "assistant", content: chibsLine });
                 speakAssistantReply("Chibs", chibsLine);
@@ -1689,16 +1038,9 @@
                 transferPending = false;
                 targetAssistant = "";
                 updateActiveAgentUI("Oliver");
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to Oliver...</div>";
-                conversationHistory[0] = { role: "system", content: getSystemPrompt("Oliver") };
-
-                if (await handleOliverWeatherIfNeeded("Oliver", msg)) {
-                    chatBox.scrollTop = chatBox.scrollHeight;
-                    return;
-                }
-
+                conversationHistory[0] = { role: "system", content: buildFastSystemPrompt("Oliver", savedUserLocation) };
+                if (await handleWeatherIfNeeded("Oliver", msg)) return;
                 await requestAssistantCompletion("Oliver");
-                chatBox.scrollTop = chatBox.scrollHeight;
                 return;
             }
 
@@ -1706,22 +1048,23 @@
                 currentAssistant = targetAssistant;
                 transferPending = false;
                 updateActiveAgentUI(currentAssistant);
-                chatBox.innerHTML += "<div class='msg-block system-msg-block'>System: Transferring you to " + escapeHtml(currentAssistant) + "...</div>";
-                conversationHistory[0] = { role: "system", content: getSystemPrompt(currentAssistant) };
-                conversationHistory.push({
-                    role: "system",
-                    content: "You are now " + currentAssistant + ". Introduce yourself briefly and help directly with the user's request."
-                });
+                conversationHistory[0] = { role: "system", content: buildFastSystemPrompt(currentAssistant, savedUserLocation) };
             }
 
-            if (await handleOliverWeatherIfNeeded(currentAssistant, msg)) {
-                chatBox.scrollTop = chatBox.scrollHeight;
-                return;
-            }
-
+            if (await handleWeatherIfNeeded(currentAssistant, msg)) return;
             await requestAssistantCompletion(currentAssistant);
-            chatBox.scrollTop = chatBox.scrollHeight;
         }
+
+        window.selectAssistant = selectAssistant;
+        window.toggleFace = toggleFace;
+        window.toggleAudio = toggleAudio;
+        window.toggleCaptions = toggleCaptions;
+        window.backToAssistantPicker = backToAssistantPicker;
+        window.handleImageSelect = handleImageSelect;
+        window.removeImage = removeImage;
+        window.sendMessage = sendMessage;
+        window.openSourcesModal = openSourcesModal;
+        window.closeSourcesModal = closeSourcesModal;
     </script>
 </body>
 </html>
